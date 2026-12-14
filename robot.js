@@ -87,7 +87,9 @@ export async function robot(open){
   lab.pinsVisible()
  }
  tools[3].onclick=()=>toggle()
- toggle.launch=lab.launch;return toggle
+ toggle.launch=lab.launch
+ toggle.home=()=>{lab.exit();if(!pose.hidden)toggle();hideInfo()}
+ return toggle
 }
 
 

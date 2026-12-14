@@ -1,0 +1,42 @@
+#leaveLab{color:var(--green);font-weight:600;min-height:36px}
+#dynamics .actions{flex-wrap:wrap}
+#dynamics .actions button{padding:0 14px;font-size:14px}
+#solve:disabled{opacity:.5;cursor:default}
+#playback{min-width:76px;color:var(--green)}
+#jointOverview{scroll-margin:16px}
+#jointOverview>.row{flex-wrap:wrap}
+.traceFilters{display:flex;gap:8px;max-width:100%}
+#trace .traceFilters select{width:auto;min-width:0;font-size:14px;padding:9px}
+.traceKey,.ticks,.track output{font:12px var(--mono);color:#bfced7}
+.traceKey b{color:var(--green)}
+.traceKey em{color:#59d6ff;font-style:normal}
+.tracks{display:grid;grid-template:repeat(12,auto)/repeat(2,minmax(0,1fr));grid-auto-flow:column;column-gap:3%;margin-top:32px}
+.track{display:grid;grid-template-columns:139px 1fr 60px;align-items:center;border-bottom:1px solid #263038;min-height:33px}
+.track button,.track strong{color:var(--ink);font:13px 'Space Grotesk',sans-serif;justify-content:start;text-align:left;height:100%}
+.track button:hover{text-decoration:underline}
+.track output{text-align:right}
+.plot{position:relative;background:linear-gradient(transparent 49%,#394550 49% 51%,transparent 51%),repeating-linear-gradient(90deg,#26343e 0 1px,transparent 1px 16.6667%),#0a1116;cursor:crosshair}
+.plot:after{content:'';position:absolute;inset:0 auto 0 var(--time);border-left:1px solid white;pointer-events:none}
+.ticks{position:absolute;top:-21px;display:flex;justify-content:space-between;width:100%;font-size:10px}
+.track svg{display:block;width:100%;height:32px}
+.track polyline{vector-effect:non-scaling-stroke;stroke:var(--ink);stroke-width:1.6}
+.track .goal{stroke:#59d6ff;stroke-dasharray:6 3}
+.tracks.single{display:block}
+.single svg{height:240px}
+.single polyline{stroke-width:2}
+@media(max-width:1020px){
+ .tracks{display:block}
+ .track:nth-child(13){margin-top:28px}
+}
+@media(max-width:600px){
+ .track{grid-template-columns:109px 1fr 49px}
+ .track button,.track strong,.track output{font-size:11px}
+ .traceFilters{width:100%}
+ #trace .traceFilters select{font-size:12px;padding:7px;flex:1}
+ .single .track{grid-template-columns:1fr auto}
+ .single .plot{grid-row:2;grid-column:1/-1;margin-top:27px}
+ .single svg{height:180px}
+ .ticks{font-size:9px}
+ #dynamics .actions button{font-size:12px;padding:0 6px}
+ #transport .row{gap:7px}
+}

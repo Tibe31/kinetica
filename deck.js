@@ -47,9 +47,14 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
  }
  split.oninput=()=>separate(+split.value)
  $('#assemble').onclick=()=>separate(goal?0:100)
+ function syncPlayback(){
+  const label=playing?'Pausa':time===0?'Simula comando':time>=duration()?'Ripeti':'Riprendi'
+  const button=$('#send')
+  if(button.textContent!==label)button.textContent=label
+ }
  function pause(flag=false){
   playing=flag;last=performance.now()
-  $('#pause').textContent=flag?'Pausa':'Riprendi'
+  syncPlayback()
  }
  function duration(){return mode===2?1000*Number(panel.querySelectorAll('label input')[3].value):4000}
  function run(){
@@ -61,6 +66,8 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   $('#readout').classList.toggle('warn',message.startsWith('SCADUTO'))
   $('#seek').value=time
   $('#stamp').textContent=(time/1000).toFixed(2)+' s'
+  if(time>=duration())playing=false
+  syncPlayback()
   update()
  }
  function begin(){
@@ -70,6 +77,7 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   physics.close()
   if(!active)return
   active=playing=false;panel.hidden=true;$('.intro').hidden=false
+  $('#launch').hidden=false
   view.classList.remove('simulating');neutral();expand(fraction);pinsVisible()
  }
  function launch(i,play=false,values){
@@ -77,18 +85,22 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   hideInfo();mode=i;active=true;playing=false;time=0
   neutral();pose.hidden=true;$('#tools').children[3].classList.remove('on')
   panel.hidden=false;$('.intro').hidden=true;view.classList.add('simulating')
+  $('#launch').hidden=true
   pinsVisible()
   const [title,params,note]=demos[i]
   panel.innerHTML='<div class="row"><small>LAB 3D · SIMULAZIONE</small><button id="leave">Chiudi ×</button></div><select id="demo" aria-label="Esperimento">'+demos.map(([name],k)=>'<option value="'+k+'">0'+(k+1)+' · '+name+'</option>').join('')+'</select><p>'+note+'</p>'+
     (i===0?'<select id="axis" aria-label="Asse">'+Object.keys(joints).map(k=>'<option>'+k.replace('_link','')+'</option>').join('')+'</select>':'')+
     params.map(([l,min,max,value,step],k)=>'<label>'+l+'<b></b><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(values?.[k]??value)+'"></label>').join('')+
-    '<output id="readout"></output><div class="row"><input aria-label="Tempo della simulazione" id="seek" type="range" min="0" max="4000" step="1" value="0"><output id="stamp"></output></div><div class="actions"><button class="primary" id="send">▶ Simula comando</button><button class="outline" id="pause">Riprendi</button><button id="learn">Lezione ↗</button></div>'
+    '<output id="readout"></output><div class="row"><input aria-label="Tempo della simulazione" id="seek" type="range" min="0" max="4000" step="1" value="0"><output id="stamp"></output></div><div class="actions"><button class="primary" id="send"></button><button id="learn">Lezione ↗</button></div>'
   $('#demo').value=i;$('#demo').onchange=e=>launch(+e.target.value)
   if(i===0){$('#axis').value='right_shoulder_pitch';$('#axis').onchange=begin}
   $('#leave').onclick=exit
   $('#learn').onclick=()=>{pause();lesson(mode)}
-  $('#send').onclick=begin
-  $('#pause').onclick=()=>time>=duration()?begin():pause(!playing)
+  $('#send').onclick=()=>{
+   if(playing)pause()
+   else if(time===0||time>=duration())begin()
+   else pause(true)
+  }
   $('#seek').oninput=e=>{pause();time=+e.target.value;run();expand(fraction)}
   panel.querySelectorAll('label input').forEach(el=>el.oninput=()=>{run();expand(fraction)})
   if(i===5&&values?.[0]>100){const slider=panel.querySelector('input');slider.max=values[0];slider.value=values[0]}
@@ -108,7 +120,6 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
    if(playing){
     time=Math.min(duration(),time+Math.max(0,now-last));last=now
     run();changed=true
-    if(time>=duration()){pause();$('#pause').textContent='Ripeti'}
    }
    if(goal!==fraction){
     fraction+=(goal-fraction)*.18

@@ -24,7 +24,6 @@
 #scrub{min-width:60px}
 #seconds{white-space:nowrap}
 #trace,#learning{margin:0 0 32px;padding:26px 3%;background:#10161b;border:1px solid var(--line);border-radius:19px}
-#trace #motor{width:min(270px,49%)}
 #signal{grid-template-columns:repeat(5,1fr)}
 #signal div{background:#192129;border-radius:12px;padding:14px}
 #signal b{font-size:20px;margin:8px 0;color:var(--green)}
@@ -70,7 +69,6 @@
  #road{flex-direction:row;overflow-x:auto;scrollbar-width:thin;margin-bottom:12px}
  #road button{min-width:165px;font-size:13px}
  #trace .row{flex-wrap:wrap}
- #trace #motor{width:100%}
  #dynamics input{margin:8px 0}
 }
 @media(max-width:410px){#strip{font-size:11px}#physicsBtn,#launch,#assemble{padding:7px}#amount{min-width:30px}}

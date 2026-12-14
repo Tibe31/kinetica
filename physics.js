@@ -1,5 +1,9 @@
+import {cycleView} from './cycle-view.js'
+import {controlFlow} from './control-flow.js'
 import * as T from 'three'
 import './physics.css'
+import './joint-traces.css'
+import {jointTraces} from './joint-traces.js'
 import {guide} from './path.js'
 const $=s=>document.querySelector(s)
 const fmt=(x,n=2)=>Number(x).toFixed(n)
@@ -19,27 +23,36 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   const marker=new T.Mesh(new T.RingGeometry(.65,1,40),new T.MeshBasicMaterial({color,side:T.DoubleSide,depthTest:false}))
   marker.renderOrder=10;marker.visible=false;scene.add(marker);return marker
  })
- let data,active=false,playing=false,stamp=0,idx=0,token=0,previous
+ let data,active=false,playing=false,stamp=0,idx=0,token=0,previous,updateTraces,episode,updateFlow
  const height=ground.position.z
- panel.innerHTML='<div class="row"><small>MUJOCO · REPLAY 50 HZ</small><button id="leaveLab">Chiudi ×</button></div>'+
+ panel.innerHTML='<div class="row"><button id="leaveLab" data-page="home">← Home</button><small>MUJOCO · REPLAY 50 HZ</small></div>'+
  '<select aria-label="Controllore" id="actor">'+Object.entries(modes).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select>'+
- '<div class="knobs">'+fields+'</div><div class="actions"><button id="solve" class="primary">Simula 6 s</button><button class="outline" id="fit">Addestra studente</button></div>'+
+ '<div class="knobs">'+fields+'</div><div class="actions"><button id="solve" hidden class="primary">Simula nuovi parametri</button><button class="outline" id="fit">Addestra studente</button></div><small id="pending" hidden>Il replay mostra ancora la prova precedente.</small>'+
  '<details><summary>Come impara lo studente</summary><p>Il maestro mostra cosa chiedere ai 24 giunti. Lo studente conserva la parte della rete che interpreta i sensori e impara a riprodurre le 24 risposte. Ogni dimostrazione aggiunge 200 esempi. Ogni nuovo training sostituisce lo studente precedente.</p><button id="explainFit">Guarda un esempio sul ginocchio ↓</button><p>Inizia con una dimostrazione e lascia λ a 0,001. Poi ripeti con tre. Aumentando λ chiedi al programma di preferire pesi più piccoli, anche se la copia diventa meno precisa.</p><label>Dimostrazioni da 4 s <select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Regolarizzazione λ <select id="reg"><option>0.001</option><option>0.1</option><option>1</option><option>10</option></select></label></details>'+
- '<div id="state" role="status"></div><div id="transport" hidden><div id="measures"></div><div class="row"><button id="playback">Pausa</button><input id="scrub" aria-label="Tempo MuJoCo" type="range" min="0" max="299" value="0"><output id="seconds"></output><button id="slow">1×</button></div><button id="follow">Segui il segnale ↓</button></div>'
+ '<div id="state" role="status"></div><div id="transport" hidden><div id="measures"></div><small>REPLAY · 6 S</small><div class="row"><button id="playback">Pausa</button><input id="scrub" aria-label="Tempo MuJoCo" type="range" min="0" max="299" value="0"><output id="seconds"></output><button id="slow">1×</button></div><div class="cycleLinks"><button id="freeze">Ferma e segui in 3D</button><button id="follow">Grafici e dati ↓</button></div></div>'
+ function syncSolve(){
+  const changed=episode&&($('#actor').value!==data.mode||settings.some(([id])=>+$('#'+id).value!==episode[id]))
+  $('#solve').disabled=$('#fit').disabled||!!episode&&!changed
+  $('#solve').hidden=$('#solve').disabled
+  $('#solve').textContent=episode?'Simula nuovi parametri':'Riprova simulazione'
+  $('#pending').hidden=!changed||$('#fit').disabled
+ }
+ $('#actor').onchange=syncSolve
  for(const [id,,unit] of settings){
   const el=$('#'+id)
   const show=()=>el.previousElementSibling.textContent=el.value+' '+unit
-  el.oninput=show;show()
+  el.oninput=()=>{show();syncSolve()};show()
  }
  let factor=1
  function play(on){
+  document.querySelector('#flow')?.classList.toggle('running',on)
   playing=on;stamp=performance.now()-idx*20/factor
-  $('#playback').textContent=on?'Pausa':idx===299?'Ripeti':'Riprendi'
+  $('#playback').textContent=on?'Pausa':idx===299?'Rivedi':idx===0?'Riproduci':'Riprendi'
  }
  $('#slow').onclick=()=>{factor=factor===1?.25:1;$('#slow').textContent=factor+'×';play(playing)}
  $('#playback').onclick=()=>{if(idx===299)draw(0);play(!playing)}
  $('#scrub').oninput=e=>{draw(+e.target.value);play(false)}
- $('#follow').onclick=()=>trace.scrollIntoView({behavior:'smooth',block:'center'})
+ $('#follow').onclick=()=>trace.scrollIntoView({behavior:'smooth',block:'start'})
  function draw(i){
   idx=i
   const f=data.frames[i], [x,y,z,w,a,b,c]=f.root
@@ -56,15 +69,9 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   $('#measures').innerHTML=[['Bacino',fmt(z)+' m'],['Inclinazione',fmt(f.tilt,1)+'°'],['Sinistro',Math.round(f.feet[0])+' N'],['Destro',Math.round(f.feet[1])+' N']].map(([l,v])=>'<div>'+l+'<b>'+v+'</b></div>').join('')
   $('#scrub').value=i;$('#seconds').textContent=fmt(f.t)+' s'
   $('#cursor').setAttribute('x1',i);$('#cursor').setAttribute('x2',i)
-  const j=+$('#motor').value
-  const neural=['student','expert'].includes(data.mode)
-  $('#signal').innerHTML=[
-    ['01 · Stato',fmt(f.q[j],3)+' rad','dq '+fmt(f.obs[35+j])+' rad/s'],
-    ['02 · Policy',neural?fmt(f.action[j],3):'Esclusa',neural?'a['+j+'] · 50 Hz':'nessuna rete'],
-    ['03 · Obiettivo',data.mode==='free'?'—':fmt(f.target[j],3)+' rad','q₀ '+fmt(data.home[j])+' · scala '+fmt(data.scale[j],3)],
-    ['04 · Motore',fmt(f.torque[j])+' N·m','kp '+data.kp[j]+' · kd '+data.kd[j]],
-    ['05 · Risposta',fmt(data.frames[Math.min(299,i+1)].q[j],3)+' rad',i===299?'fine episodio':'q dopo 20 ms']
-  ].map(([l,v,s])=>'<div>'+l+'<b>'+v+'</b><span>'+s+'</span></div>').join('')
+  updateTraces(i)
+  const joint=$('#motor').value
+  updateFlow(i,joint==='all'?data.names.indexOf('left_knee_joint'):+joint,playing)
   if($('#vector').open)$('#values').textContent=Object.entries({'Giroscopio':[0,3],'Gravità':[3,6],'Comando':[6,9],'Fase':[9,11],'q − q₀':[11,35],'dq':[35,59],'Ultima azione':[59,83]}).map(([l,[a,b]])=>l+' ['+a+'…'+(b-1)+']\n'+f.obs.slice(a,b).map(n=>fmt(n,3)).join('  ')).join('\n\n')
   $('#liveV').textContent='vx '+fmt(f.vx)+' m/s · comando '+fmt(f.obs[6])+' m/s'
   update()
@@ -73,8 +80,8 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   const f=data.frames, tail=f.at(-1),report=data.report
   const desc=modes[data.mode]+' · '+config.speed+' m/s · '+fmt(tail.root[0])+' m · '+(f.some(t=>t.root[2]<.4)?'caduta':'bacino ≥ 40 cm')
   trace.hidden=false
-  trace.innerHTML='<div class="row"><h2>Dal sensore al passo</h2><select aria-label="Giunto osservato" id="motor">'+data.names.map((n,j)=>'<option value="'+j+'">'+n.replace('_joint','')+'</option>').join('')+'</select></div><div id="signal"></div>'+
-   '<p>Il PD aggiorna le coppie ogni 5 ms. La rete sceglie un nuovo obiettivo ogni 20 ms. Ritardo impostato '+config.delay*20+' ms. Parametri del replay · g '+config.gravity+' m/s² · μ '+config.friction+' · spinta laterale '+config.push+' N per 100 ms.</p>'+
+  trace.innerHTML='<div id="jointOverview"></div>'+
+   '<p>Campionamento ogni 20 ms. Passo fisico di 5 ms. Ritardo impostato '+config.delay*20+' ms. Parametri del replay · g '+config.gravity+' m/s² · μ '+config.friction+' · spinta laterale '+config.push+' N per 100 ms.</p>'+
    '<div class="row"><small>VELOCITÀ · 6 S</small><output id="liveV"></output></div><div id="chart">'+graph(f)+'</div><p>Verde · richiesta longitudinale nel corpo. Azzurro · velocità lungo X nel mondo. Se il robot ruota, gli assi divergono. Tocca il grafico per fermarti su un campione.</p>'+
    '<details id="vector"><summary>Esamina gli 83 valori al tempo selezionato</summary><pre id="values"></pre></details>'+
    (previous?'<p>Prova precedente · '+previous+'</p>':'')+
@@ -89,36 +96,42 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   }
   previous=desc
   $('#state').textContent=desc
-  $('#motor').value='3'
-  $('#motor').onchange=()=>draw(idx)
+  updateTraces=jointTraces($('#jointOverview'),data,i=>{updateFlow.stop();play(false);draw(i)},()=>{updateFlow.stop();draw(idx)})
+  const cycle=cycleView($('#flow'),data,{root,ground,joints,markers,height,update},draw)
+  updateFlow=controlFlow($('#flow'),data,config,i=>{play(false);draw(i)},()=>play(false),cycle)
+  $('#freeze').onclick=()=>updateFlow.start()
   $('#vector').ontoggle=()=>{if(active&&data)draw(idx)}
   $('#chart').onclick=e=>{const box=$('#chart').getBoundingClientRect();draw(Math.max(0,Math.min(299,Math.floor((e.clientX-box.left)*300/box.width))));play(false)}
  }
  async function run(fit=false){
+  updateFlow?.leave()
   const request=++token
   play(false)
   const config={fit,mode:$('#actor').value,count:+$('#count').value,reg:+$('#reg').value}
   for(const [id] of settings)config[id]=+$('#'+id).value
   $('#solve').disabled=$('#fit').disabled=true
+  syncSolve()
   $('#state').textContent=fit?'Raccolgo dimostrazioni, addestro e valuto…':'Calcolo 1.200 passi fisici…'
   try{
    const res=await fetch(base+'/api/episode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config),signal:AbortSignal.timeout(60000)})
    const result=await res.json()
    if(request!==token)return
    if(!res.ok){$('#state').textContent=result.error;return}
-   data=result
+   data=result;episode=config
    $('#actor').value=data.mode
    $('#transport').hidden=false
    diagnostics(config);draw(0);play(true)
   }catch{
    if(request===token)$('#state').textContent='Motore locale non raggiungibile. Avvia Avvia-Kinetica.cmd e apri la guida sulla porta 8765.'
-  }finally{if(request===token)$('#solve').disabled=$('#fit').disabled=false}
+  }finally{if(request===token){$('#fit').disabled=false;syncSolve()}}
  }
  $('#solve').onclick=()=>run()
  $('#fit').onclick=()=>run(true)
  function close(){
   if(!active)return
+  updateFlow?.leave()
   token++;active=false;play(false);neutral();hideInfo()
+  episode=null
   markers.forEach(m=>m.visible=false)
   panel.hidden=trace.hidden=$('#transport').hidden=true
   $('.intro').hidden=false
@@ -137,7 +150,6 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   for(const [id,,,,,,defaultValue] of settings){const el=$('#'+id);el.value=params[id]??defaultValue;el.oninput()}
   hero.scrollIntoView({block:'start'});run()
  }
- $('#leaveLab').onclick=close
  $('#physicsBtn').onclick=()=>open()
  guide(open)
  if(location.hash==='#mujoco')queueMicrotask(()=>open())

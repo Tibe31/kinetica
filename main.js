@@ -35,7 +35,6 @@ let expanded=false
 const done=JSON.parse(localStorage.done||'[]'), saved=JSON.parse(localStorage.saved||'[]')
 function render(){
  $('#progress span').textContent=Math.round(done.length/8*100)+'%'
- $('#start').innerHTML=(done.length===8?'Ripassa':done.length?'Continua':'Inizia il percorso')+icon('arrow-right')
  $('#cards').innerHTML=meta.slice(0,expanded?8:4).map(([title,desc,c],i)=>'<button data-id="'+i+'" class="card" style="--c:'+c+'"><small>MODULO 0'+(i+1)+'</small>'+art(i)+'<h3>'+title+'</h3><p>'+desc+'</p><div class="row">'+(done.includes(i)?'Completato ✓':'3 lezioni · Quiz')+icon('arrow-up-right')+'</div></button>').join('')
  refresh()
 }
@@ -84,7 +83,8 @@ function lesson(i,key){
 function page(p){
  if(['courses','home'].includes(p)){
  dialog.close()
- if(p==='courses'){expand(true);$('#courses').scrollIntoView({behavior:'smooth'})}else window.scrollTo({top:0,behavior:'smooth'})
+ if(p==='courses'){expand(true);$('#courses').scrollIntoView({behavior:'smooth'})}
+ else{edit?.home();window.scrollTo({top:0,behavior:'smooth'})}
  return
  }
  if(p==='spec')modal('UNITREE / R1 EDU','<h2>Scheda tecnica</h2><p>Versione EDU per lo sviluppo. Il modello 3D usa il file R1 a 26 assi con colori illustrativi. La dotazione può variare in base all’ordine.</p>'+Object.entries({'Dimensioni in piedi':'1230 × 357 × 190 mm','Peso con batteria':'Circa 29 kg','Assi complessivi':'26–40 DOF','Gamba / braccio':'6 / 5 DOF base','Busto / testa':'2 / 2 DOF','Mani articolate':'Opzionali','Ginocchio':'−10° … +139°','Busto':'Yaw ±150° · Roll ±30°','Motori':'Sincroni a magneti permanenti','Sensori':'Camera binoculare · encoder · IMU','Audio':'4 microfoni · altoparlante','Connettività':'Wi-Fi 6 · Bluetooth 5.2','Processore base':'8 core','Calcolo aggiuntivo':'Opzioni Orin da 40 a 100 TOPS','Batteria':'Litio estraibile · circa 1 ora'}).map(([l,v])=>'<div class="item row"><span>'+l+'</span>'+v+'</div>').join('')+links([0,1,2]))
@@ -103,7 +103,6 @@ function page(p){
 }
 function expand(v){expanded=v;$('#all').innerHTML=(v?'Mostra meno':'Tutti i moduli')+icon(v?'arrow-up':'arrow-right');render()}
 $('#all').onclick=()=>expand(!expanded)
-$('#start').onclick=()=>lesson(ids.find(i=>!done.includes(i))??0)
 $('#close').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
 document.addEventListener('click',e=>{

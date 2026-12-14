@@ -51,6 +51,11 @@ export function guide(open){
   if(m||location.hash==='#studente'){chapter(m?Number(m[1])-1:4);block.scrollIntoView()}
  }
  chapter(0);route()
+ $('#start').disabled=false
+ $('#start').onclick=()=>{
+  block.querySelector('.chosen').focus({preventScroll:true})
+  block.scrollIntoView({behavior:'smooth',block:'start'})
+ }
  window.addEventListener('hashchange',route)
  window.addEventListener('kinetica:chapter',e=>{chapter(e.detail);block.scrollIntoView()})
  $('#explainFit').onclick=()=>{chapter(4);$('#story').open=true;block.scrollIntoView({behavior:'smooth'})}

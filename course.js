@@ -36,10 +36,11 @@ export function enhance(i,launch){
  }
  const [name,args,desc]=depth[i][3]
  const code=snippets[i].trim().replace('export ','')+'\n\nconsole.log('+name+'('+args.map(a=>JSON.stringify(a)).join(', ')+'))'
- article.querySelector('h2').insertAdjacentHTML('afterend','<button class="primary demoLink">Apri simulazione 3D →</button>')
+ const adjustable=i>=1&&i<=5
+ article.querySelector('h2').insertAdjacentHTML('afterend','<button class="primary demoLink">'+(adjustable?'Simula con valori predefiniti':'Apri simulazione 3D')+' →</button>')
  const lab=document.querySelector('#lab')
  lab.insertAdjacentHTML('beforebegin','<details class="topic" id="codeTopic"><summary>Apri il codice ed esegui l’esempio</summary><div class="row"><small>JAVASCRIPT · ESEGUIBILE</small><button id="copyCode">Copia codice</button></div><pre id="snippet"></pre><p>'+desc+'</p><button class="outline" id="execute">Esegui esempio</button><pre id="result" hidden></pre></details>')
- lab.insertAdjacentHTML('afterend','<button class="primary demoLink apply">'+([1,2,3,4,5].includes(i)?'Trasferisci parametri al 3D':'Apri esperimento 3D')+' →</button>')
+ if(adjustable)lab.insertAdjacentHTML('afterend','<button class="primary demoLink apply">Simula con questi valori →</button>')
  article.querySelectorAll('.demoLink').forEach(button=>button.onclick=()=>launch(button))
  article.querySelector('#snippet').textContent=code
  article.querySelector('#execute').onclick=()=>{
