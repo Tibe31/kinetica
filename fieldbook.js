@@ -1,0 +1,86 @@
+// Misure di riferimento riproducibili con python -m physics.walkthrough.
+export const topics=[
+{
+ title:'Gravità e contatto',short:'Se spegni i motori, cosa fa cadere il robot? Segui il bacino e osserva quando il pavimento comincia a sostenere i piedi.',
+ intuition:'Immagina di lasciare andare un robot sospeso due millimetri sopra il pavimento. Le ginocchia sono già leggermente piegate. Prima del contatto il robot accelera verso il basso. Quando i piedi toccano terra la spinta del pavimento cambia il moto, ma le ginocchia possono ancora cedere.',
+ detail:'Per descrivere il corpo devi sapere dove si trova e quanto velocemente si muove. In MuJoCo qpos raccoglie la posa, qvel le velocità. Il bacino è libero di traslare e ruotare. I primi sette numeri di qpos sono tre coordinate e quattro componenti di un quaternione, una rappresentazione dell’orientamento. Le sue velocità sono sei. Aggiungendo i 24 giunti si ottengono 31 valori di posa e 30 di velocità.',
+ math:'Per i primi millimetri possiamo trascurare l’aria e partire da fermi. La caduta vale g × t² / 2. Per scendere di 0,002 m a 9,81 m/s² servono circa 0,020 s. Dopo il contatto intervengono le reazioni del terreno. Applicare la stessa formula fino alla fine farebbe attraversare il pavimento al robot.',
+ measure:'Dopo un secondo a motori spenti la quota del bacino è 0,223 m. A gravità zero resta a circa 0,736 m. Le altre impostazioni sono uguali. La quota iniziale è quella del bacino, non l’altezza complessiva del robot.',
+ experiment:'Prima di premere Simula, prevedi che cosa segneranno i due carichi a gravità zero. Prova con g = 0 e poi con 9,81. Scorri i primi 100 ms. I dati sono mostrati ogni 20 ms, quindi un impatto breve può cadere fra due campioni.',
+ check:'Se entrambi i piedi indicano 0 N dopo una caduta, il robot sta volando?',
+ solution:'Potrebbe essere appoggiato sul fianco. La lettura somma solo le forze normali dei contatti fra i piedi e il piano. I contatti di busto e braccia partecipano alla fisica, ma restano fuori dai due indicatori.',
+ file:'engine',anchor:'mj.mj_contactForce',guide:'Cerca geom_bodyid per capire quali corpi si toccano. Per ogni contatto selezionato, force[0] è la componente normale. La somma alimenta il numero in newton. Il centro dei contatti è una media pesata dalle stesse forze.',
+ link:'Unitree R1 - Guida Introduttiva',module:0
+},
+{
+ title:'Posizione e controllo PD',short:'Prova a tenere le ginocchia piegate sempre allo stesso angolo. Un motore può correggere il ginocchio e lasciare che il corpo perda l’equilibrio.',
+ intuition:'Pensa a una porta con una molla e un ammortizzatore. La molla la richiama verso la posizione di riposo. L’ammortizzatore frena il movimento. Un controllore PD combina elettronicamente due effetti simili.',
+ detail:'Chiamiamo q l’angolo misurato e q* quello desiderato. Il termine proporzionale P reagisce alla differenza. Il termine derivativo D reagisce alla velocità dq. In questa implementazione si assume velocità desiderata nulla. Il motore riceve una richiesta di coppia, cioè una forza di rotazione. Il simulatore applica i limiti prima di calcolare il moto.',
+ math:'Prendiamo il ginocchio sinistro durante la camminata a 3,70 s. q* = 0,24208 rad, q = 0,39523 rad e dq = −0,06626 rad/s. Con kp = 100 e kd = 2 la coppia richiesta è 100 × (0,24208 − 0,39523) − 2 × (−0,06626) ≈ −15,18 N·m. La frenata positiva riduce leggermente la richiesta negativa.',
+ measure:'Passa ora a Solo PD. Dopo un secondo il bacino è a 0,545 m contro 0,223 m a motori spenti. Alla fine scende a circa 0,088 m. Il regolatore ha rallentato la caduta. Nessuno ha deciso di spostare un piede per recuperare.',
+ experiment:'Seleziona Solo PD e segui left_knee. Annota l’obiettivo a 0,20 e 0,80 s. Ripeti con lungo1. Con la rete la posa di riferimento cambia durante il passo. In entrambi i casi il PD ricalcola la coppia ogni 5 ms.',
+ check:'Quando l’errore di posizione è zero, la coppia richiesta deve essere zero?',
+ solution:'Solo se è nulla anche la velocità. Se il ginocchio attraversa il bersaglio a 0,5 rad/s, con kd = 2 resta una frenata di −1 N·m.',
+ file:'engine',anchor:'tau = self.kp',guide:'Leggi prima target, poi tau. Nel ciclo for sui quattro sottopassi la posizione e la velocità vengono lette di nuovo. La rete può decidere meno spesso del regolatore. Nel ramo free la coppia viene azzerata.',
+ link:'Unitree R1 - Marcia sul posto',module:2
+},
+{
+ title:'Equilibrio e perturbazioni',short:'Cosa succede se qualcuno spinge il robot mentre cerca di stare fermo? Guarda il carico passare da un piede all’altro.',
+ intuition:'Quando perdi l’equilibrio su un autobus puoi irrigidire una caviglia, spostare il bacino o fare un passo. La scelta dipende sia da dove sei sia dalla velocità con cui ti stai inclinando.',
+ detail:'Il centro di massa riassume come è distribuita la massa. Il cerchio verde ne mostra la proiezione a terra. I cerchi dei piedi indicano dove agiscono le forze normali risultanti. In quiete la proiezione aiuta a giudicare il sostegno. Durante il moto serve anche la velocità. Due corpi nella stessa posa possono essere uno in recupero e l’altro già in caduta.',
+ math:'La spinta vale 65 N per 0,10 s. Il suo impulso è 6,5 N·s. Dividendo per la massa simulata di 28,93 kg otteniamo circa 0,225 m/s di variazione laterale se agisse da sola. I piedi scambiano a loro volta forze con il terreno, quindi questo è un termine di confronto.',
+ measure:'Con velocità richiesta nulla e spinta positiva a 3 s, a 3,20 s il piede sinistro sostiene 263,2 N e il destro 21,8 N. Il totale di 285 N è vicino al peso statico di circa 284 N. Durante un’accelerazione verticale i due totali possono differire.',
+ experiment:'Imposta la velocità a zero. Confronta 0, +65 e −65 N. Scrivi quale piede prevedi si caricherà. Osserva i valori prima della spinta, durante e dopo. Cerca anche la rotazione dell’IMU nei primi tre numeri delle osservazioni.',
+ check:'La rete riceve direttamente i due valori in newton che vedi a schermo?',
+ solution:'No. In lungo1 le forze sono disponibili al programma per spiegare il risultato. La policy reagisce alle conseguenze della spinta che emergono dalle sue misure, fra cui la velocità angolare e il movimento dei giunti.',
+ file:'engine',anchor:'d.xfrc_applied',guide:'L’indice 1 dopo la virgola indica la direzione Y. I cicli da 150 a 154 durano complessivamente 100 ms. Segui poi d.contact e controlla che i carichi non entrino nel vettore obs.',
+ link:'Unitree R1 - Camminare con RL (panoramica)',module:1
+},
+{
+ title:'Dalle osservazioni alle azioni',short:'Il robot vuole avanzare. Come si passa dalla richiesta di 0,45 m/s a un angolo preciso del ginocchio? Segui una decisione della rete.',
+ intuition:'Congela l’immagine di una persona che corre. Senza le velocità è difficile capire se la gamba stia salendo o scendendo. La policy riceve una fotografia numerica arricchita con informazioni sul movimento e sulla decisione precedente.',
+ detail:'Contando da zero, 0–2 contengono le velocità angolari, 3–5 la direzione della gravità nel corpo, 6–8 il comando, 9–10 la fase. Seguono 11–34 per q meno la posa nominale, 35–58 per dq e 59–82 per le azioni precedenti. Il ginocchio sinistro è il quarto asse della rete. Cerca quindi gli indici 14, 38 e 62.',
+ math:'La fase usa seno e coseno di 2πt/0,6. Due valori evitano un salto artificiale nel passaggio dalla fine di un ciclo all’inizio del successivo. Sotto 0,1 m/s il programma azzera entrambi. A 3,70 s, con comando a regime e coda vuota, la rete propone −0,38616 per il ginocchio. Il riferimento è 0,30 + 0,15 × (−0,38616) = 0,24208 rad.',
+ measure:'A 3,70 s il ginocchio misura 22,65°. L’obiettivo è 13,87°. Al campione seguente il ginocchio è a 22,39°. La differenza fra bersaglio e misura mostra che il motore deve accelerare una massa e contrastare i carichi.',
+ experiment:'Apri il vettore e cerca obs[14]. Somma 0,30 al valore relativo per ricostruire l’angolo in radianti. Avanza di un campione e confronta obs[62] con la precedente azione del ginocchio.',
+ check:'Perché non basta inviare 83 numeri qualsiasi alla rete?',
+ solution:'Ogni posizione ha un significato e una scala appresi. Invertire velocità e angoli lascia intatta la forma del vettore ma cambia il significato dei dati. La normalizzazione interna dell’ONNX presuppone lo stesso ordine usato in addestramento.',
+ file:'engine',anchor:'obs = np.r_',guide:'Segui q e dq dalle tabelle dei nomi fino a obs. La rete restituisce last. La coda decide quale azione diventa applied. Solo dopo si applicano scala e posa nominale. I tre strati nascosti hanno 512, 256 e 128 uscite.',
+ link:'Unitree R1 - Sim2sim con controller Python della policy',module:3
+},
+{
+ title:'Imparare dal maestro',short:'Il maestro ha imparato dalle conseguenze delle proprie azioni. Lo studente osserva le risposte del maestro e cerca di ripeterle. Quale parte della rete deve imparare?',
+ intuition:'Nascondi l’ultimo passaggio del calcolo del maestro. Rimangono 128 numeri che descrivono la situazione appena osservata. Lo studente deve trovare come combinarli per dare le stesse 24 risposte. Questa forma di apprendimento per imitazione si chiama behavioral cloning.',
+ detail:'Per ogni giunto la rete moltiplica ciascuno dei 128 numeri interni per un peso e somma i prodotti. Aggiunge poi una costante, il bias. Un peso decide quanto conta un certo numero interno nella risposta. Il contributo dipende sia dal peso sia dal valore che lo attraversa. Tutti i 24 giunti condividono la stessa rappresentazione, ma hanno colonne di pesi diverse.',
+ math:'Tre prove di 4 s a 50 Hz producono 600 righe. In X ogni riga ha 128 valori e un 1 per il bias. Y contiene le 24 risposte del maestro. Si cerca W di dimensioni 129 × 24. XW è la matrice delle risposte previste. La regressione ridge minimizza la somma dei quadrati delle differenze fra XW e Y più λ volte la somma dei quadrati dei 3.096 coefficienti, bias compreso.',
+ measure:'Prova di riferimento con λ = 0,001 e comandi finali di 0,25, 0,65 e 0 m/s. Sulla registrazione separata a 0,45 m/s il maestro produce −0,386157 per il ginocchio a 3,70 s. Lo studente produce −0,386384. Il valore della rete è un’azione da convertire in angolo, non una misura in gradi.',
+ experiment:'Apri i pesi e cerca l’indice 35 del ginocchio sinistro. Azzera soltanto quel coefficiente nella prova virtuale. Quale direzione prende il riferimento? Ripristinalo e confronta il contributo del bias. Questa prova riguarda una decisione isolata, senza riaddestrare la rete.',
+ check:'Se lo studente ha imparato solo 3.096 numeri, ha imparato a camminare partendo da zero?',
+ solution:'No. I primi strati del maestro avevano già imparato una rappresentazione molto utile. Lo studente ricostruisce la parte finale. In un training PPO completo anche la rappresentazione può cambiare e le risposte vengono valutate dalle conseguenze delle azioni.',
+ file:'train',anchor:'weights = np.linalg.solve',guide:'encoder rimuove l’uscita originale e mantiene i 128 valori interni. train raccoglie gli esempi. X.T @ X misura come variano insieme gli ingressi. X.T @ Y collega gli ingressi alle risposte. λI aumenta la diagonale. solve trova W risolvendo il sistema. Le ultime righe valutano lo studente su una registrazione separata.',
+ link:'Unitree R1 - RL vs Imitation Learning e task custom',module:5
+},
+{
+ title:'Valutare senza confondere le prove',short:'Uno studente può copiare bene un passo registrato e poi cadere quando guida da solo. Come lo scopriresti?',
+ intuition:'È come correggere un filmato e poi guidare davvero. Nel filmato il fotogramma successivo è già deciso. In simulazione quello che fai adesso cambia la situazione che dovrai affrontare.',
+ detail:'Per valutare la copia si passano a entrambi le osservazioni del maestro. Ogni risposta è confrontabile a parità di ingresso. Nel secondo test lo studente controlla i motori. Le osservazioni dipendono anche dai suoi errori. Questo funzionamento si chiama ciclo chiuso.',
+ math:'Quattro secondi a 50 Hz producono 200 istanti. Ogni istante contiene 24 azioni. L’errore quadratico medio somma i quadrati di 4.800 differenze e divide per 4.800. Nel test a tre dimostrazioni vale circa 0,0000006613. La sua radice è 0,000813 in unità di azione. Ogni giunto ha la propria scala per convertire l’errore in radianti.',
+ measure:'A 0,45 m/s il maestro avanza di 1,9244 m e lo studente di 1,9242 m. Cambiamo una sola variabile in un’altra prova del maestro a 0,65 m/s. Con attrito 1 avanza di 2,963 m. Con attrito 0,25 avanza di 2,880 m. La differenza è circa 8,3 cm. La distanza da sola non identifica la causa.',
+ experiment:'Esegui quattro prove combinando maestro e studente con i due attriti. Mantieni fissi velocità, spinta e ritardo. Salva i JSON e confronta quota minima, avanzamento lungo X, spostamento laterale e massima inclinazione. Il criterio di caduta del laboratorio è una quota del bacino inferiore a 0,40 m.',
+ check:'Ripetere dieci volte uno scenario deterministico equivale a testare dieci terreni?',
+ solution:'No. Per cercare punti deboli occorre variare le condizioni. Conserva alcuni scenari fuori dalla scelta dei parametri. Se li usi per scegliere λ diventano una prova di selezione e serve un altro test finale.',
+ file:'compare',anchor:'trial = engine.rollout',guide:'predict(observation) usa sempre la stessa osservazione del maestro. In rollout la stessa funzione riceve invece lo stato prodotto dallo studente. La riga stampata riunisce due misure ottenute con questi procedimenti diversi.',
+ link:'Domain Randomization',module:6
+},
+{
+ title:'Latenza e architettura',short:'Se una decisione arriva tardi, il piede potrebbe già essere altrove. Segui lo stesso comando dalla rete al motore.',
+ intuition:'Una videocamera può individuare una persona e un programma può decidere di salutarla. La gamba deve continuare a sostenere il corpo mentre la percezione lavora. Separare le funzioni permette di aggiornare ciascuna al ritmo opportuno.',
+ detail:'Nella demo del saluto il simulatore produce immagini e stato. Un rilevatore cerca la persona, una logica decide quando salutare, il controllore coordina gesto ed equilibrio. DDS trasporta i messaggi. In questo laboratorio la coda è in memoria. Misuriamo l’effetto di un ritardo imposto, senza simulare la rete radio o il detector.',
+ math:'Un passo fisico dura 5 ms. Quattro passi fanno 20 ms, una decisione della rete. Due decisioni di ritardo equivalgono a 40 ms. A una velocità ipotetica costante di 0,45 m/s il corpo percorrerebbe 18 mm durante questa attesa.',
+ measure:'Con due tick a 3,70 s la nuova azione del ginocchio è −0,52956. Il motore usa ancora +0,32485, deciso a 3,66 s. Il riferimento risulta 0,30 + 0,15 × 0,32485 = 0,34873 rad. Nella stessa prova l’avanzamento finale è 1,822 m contro 1,924 m senza coda.',
+ experiment:'Confronta l’azione a 3,66 s con il target a 3,70 s. Poi cerca il valore precedente in obs[62]. Questo campo contiene la decisione precedente della policy anche se un altro comando sta raggiungendo il motore.',
+ check:'Una rete che produce 50 risultati al secondo può consegnarli tutti in ritardo?',
+ solution:'Sì. La frequenza indica quanti risultati arrivano, la latenza quanto sono vecchi. Per una misura reale registra i tempi di acquisizione, fine calcolo, invio e prima risposta fisica con orologi confrontabili.',
+ file:'engine',anchor:'queue.append(last)',guide:'La coda parte con tanti vettori nulli quanti sono i tick di ritardo. append inserisce la nuova decisione e pop(0) estrae la più vecchia. Nei primi due tick il bersaglio è la posa nominale. La stessa rete può quindi generare traiettorie diverse.',
+ link:'Unitree R1 - Demo saluta la persona (camera, YOLO e DDS in simulazione)',module:4
+}]

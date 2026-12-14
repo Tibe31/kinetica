@@ -1,0 +1,25 @@
+#chapter,#learning,#road,#probe,.source{min-width:0}
+#learning{grid-template-columns:34% minmax(0,1fr)}
+#learning details.study,article details.topic{border:1px solid #2c3941;border-radius:12px;background:#131c22;padding:14px 16px;margin:10px 0}
+#learning details.study>summary,article .topic>summary{font-size:16px;color:#e3edf2;cursor:pointer}
+#learning .study[open]>summary,article .topic[open]>summary{color:var(--green)}
+.study summary::marker,.topic summary::marker{color:var(--green)}
+#learning .study .focus{color:#d7ffad;font-size:14px}
+#chapter>.row{margin-top:20px}
+.source pre{max-height:430px;overflow:auto;tab-size:4;line-height:1.75}
+.source mark{background:#344a22;color:white}
+.source button,#probe button{font-size:13px;color:var(--green)}
+#probe label{font-size:14px}
+#probe input[type=checkbox]{width:auto;margin-right:6px}
+#probe output{display:block;white-space:pre-wrap;padding:14px;background:#0a1014;line-height:1.9;color:#9ce3ff}
+article .topic p{margin:12px 0;font-size:15px}
+article .topic h4{margin:14px 0 0}
+article .topic details{margin:14px 0}
+article .topic details summary{color:var(--green);cursor:pointer}
+article .topic pre{white-space:pre-wrap}
+article .demoLink{margin-top:15px}
+#chapter .primary{margin-bottom:8px}
+@media(max-width:600px){#learning details.study,article details.topic{padding:10px}.source pre{font-size:11px}.source .row{flex-wrap:wrap;gap:8px}#learning details.study>summary{font-size:14px}}
+article .topic output{display:block;color:var(--green);padding:10px 0;overflow-wrap:anywhere}#imitation table{overflow-wrap:anywhere}
+.note button{color:var(--green);display:inline;text-align:left;overflow-wrap:anywhere}#lessonTopics #moduleNote{font-size:14px}
+#wholeNote{display:block;color:var(--green);font-size:14px;text-align:left;margin:16px 0}

@@ -1,9 +1,11 @@
+import {physicsLab} from './physics.js'
 import * as T from 'three'
 import {assembly} from './inside.js'
 import {simulate,demos} from './simulator.js'
 const $=s=>document.querySelector(s)
 export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose,reset}) {
  const panel=$('#console'),split=$('#split'),pins=$('#pins'),view=$('#view')
+ const initialHeight=root.position.z
  const expand=assembly(nodes,joints,root)
  const ground=new T.GridHelper(12,48,0xbaff55,0x598483)
  ground.rotation.x=Math.PI/2
@@ -32,7 +34,7 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
  }}
  function neutral(){
   for(const j of Object.values(joints))j.set(j.initial)
-  root.rotation.z=0;ground.visible=ray.visible=false
+  root.position.z=initialHeight;root.quaternion.identity();ground.visible=ray.visible=false
   update()
  }
  neutral()
@@ -65,11 +67,13 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   neutral();time=0;pause(true);run()
  }
  function exit(){
+  physics.close()
   if(!active)return
   active=playing=false;panel.hidden=true;$('.intro').hidden=false
   view.classList.remove('simulating');neutral();expand(fraction);pinsVisible()
  }
  function launch(i,play=false,values){
+  physics.close()
   hideInfo();mode=i;active=true;playing=false;time=0
   neutral();pose.hidden=true;$('#tools').children[3].classList.remove('on')
   panel.hidden=false;$('.intro').hidden=true;view.classList.add('simulating')
@@ -92,12 +96,14 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   expand(fraction)
  }
  $('#launch').onclick=()=>launch(2,true)
+ const physics=physicsLab({root,ground,scene,joints,update,reset,exit,pose,neutral,hideInfo,collapse(){separate(0);fraction=0;expand(0);pinsVisible()}})
  expand(0)
  return {
   launch(i,values){separate(0);reset();launch(i,true,values);$('#hero').scrollIntoView({block:'center'})},
   exit,pinsVisible,
   scale:()=>1/(1+.58*fraction),
   frame(now){
+   physics.frame(now)
    let changed=false
    if(playing){
     time=Math.min(duration(),time+Math.max(0,now-last));last=now
@@ -113,4 +119,3 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   },refresh(){expand(fraction)}
  }
 }
-

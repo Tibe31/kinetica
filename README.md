@@ -1,6 +1,12 @@
 # Kinetica · Unitree R1 EDU
 
-Dopo il primo clone esegui `npm ci` e `npm run offline` per generare il file autonomo. Apri Kinetica.html in Edge o Chrome recente con WebGL 2. Il file è autonomo. Solo i collegamenti alle fonti richiedono internet. Il browser conserva moduli salvati e quiz superati in localStorage. Il file locale e il server hanno archivi separati.
+## MuJoCo e percorso Physical AI
+
+Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. Il percorso in sette tappe collega gli esperimenti, gli esercizi e la wiki locale. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 e l’indice delle note sono privati e restano fuori dal repository.
+
+## Guida statica
+
+Dopo il primo clone esegui `npm ci` e `npm run offline` per generare il file autonomo. Apri Kinetica.html in Edge o Chrome recente con WebGL 2. Il file è autonomo per l’esploratore e gli otto moduli originali. MuJoCo e la wiki richiedono il server Python locale. Il browser conserva moduli salvati e quiz superati in localStorage. Il file locale e il server hanno archivi separati.
 
 ## Sviluppo
 
@@ -16,7 +22,7 @@ Con Node 24, esegui npm ci e poi npm run dev. Per rigenerare dist e il file auto
 
 Modello da unitreerobotics/unitree_ros, revisione 42af0795621533717003885bdcbe1c88266a1ce4, robots/r1_description. Licenza BSD in public/assets/LICENSE.txt. Esempi di riferimento da unitreerobotics/unitree_sdk2, revisione b7fec6020eb93d4c059a6edf19905e12a75a8d3d. La configurazione illustrata ha 26 giunti mobili. Verifica variante e firmware della tua macchina.
 
-L’app non invia comandi. I laboratori sono modelli semplificati per lo studio. Il training numerico non produce una policy di locomozione per hardware. I tempi inseriti nel calcolatore non sono misure fisiche.
+L’app non invia comandi. Gli otto laboratori originali sono modelli semplificati per lo studio. Il laboratorio MuJoCo esegue episodi fisici con una policy reale e training per imitazione. Il training numerico non produce una policy di locomozione per hardware. I tempi inseriti nel calcolatore non sono misure fisiche.
 
 ## Laboratorio 3D e vista esplosa
 

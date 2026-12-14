@@ -1,3 +1,4 @@
+import {drills} from './drills.js'
 import {enhance,depth} from './course.js'
 import {createIcons,Compass,Layers,BookOpen,Search,Bookmark,GraduationCap,FileText,Rotate3d,ArrowRight,X,Ruler,Weight,Axis3d,BatteryMedium,Plus,Minus,RotateCcw,SlidersHorizontal,Maximize,ArrowUpRight,BookmarkCheck,ArrowUp} from 'lucide'
 const icons={Compass,Layers,BookOpen,Search,Bookmark,GraduationCap,FileText,Rotate3d,ArrowRight,X,Ruler,Weight,Axis3d,BatteryMedium,Plus,Minus,RotateCcw,SlidersHorizontal,Maximize,ArrowUpRight,BookmarkCheck,ArrowUp}
@@ -51,7 +52,7 @@ function links(list){return list.map(i=>'<a target="_blank" rel="noopener" href=
 function list(set){return set.map(i=>'<button class="item" data-id="'+i+'">'+(done.includes(i)?'✓':'0'+(i+1))+' &nbsp; '+meta[i][0]+' →</button>').join('')}
 function lesson(i,key){
  const u=units[i],q=u[3]
- modal('MODULO 0'+(i+1)+' / 08','<button id="save"></button><h2>'+meta[i][0]+'</h2>'+u.slice(0,3).map(([title,p,code],n)=>'<h3>0'+(n+1)+' &nbsp; '+title+'</h3><p>'+p+'</p>'+(code?'<pre>'+code+'</pre>':'')).join('')+'<section id="lab"></section><small>VERIFICA</small><h3>'+q[0]+'</h3><div id="quiz">'+q.slice(1,4).map(s=>'<button class="item">'+s+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><div id="next"></div><h3>Fonti</h3>'+links(u[4]))
+ modal('MODULO 0'+(i+1)+' / 08','<button id="save"></button><h2>'+meta[i][0]+'</h2>'+'<div id="lessonTopics"></div>'+'<section id="lab"></section><small>VERIFICA</small><h3>'+q[0]+'</h3><div id="quiz">'+q.slice(1,4).map(s=>'<button class="item">'+s+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><div id="next"></div><h3>Fonti</h3>'+links(u[4]))
  enhance(i,button=>{
   if(!edit){button.textContent='Attendi il caricamento del 3D';return}
   const args=[...document.querySelectorAll('#lab input')].map(e=>+e.value)
@@ -95,7 +96,7 @@ function page(p){
  const input=$('article input')
  input.oninput=()=>{
  const match=s=>s.toLowerCase().includes(input.value.toLowerCase().trim())
- $('#results').innerHTML=((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+JSON.stringify([units[i],depth[i]])))))+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
+ $('#results').innerHTML=((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+JSON.stringify([units[i],depth[i],drills[i]])))))+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
  }
  input.oninput();input.focus()
  }
@@ -115,3 +116,10 @@ document.onkeydown=e=>{if(e.key==='/'&&!dialog.open){e.preventDefault();page('se
 
 import './studio.css'
 
+
+function moduleRoute(){
+ const m=location.hash.match(/^#modulo-([1-8])$/)
+ if(m)lesson(Number(m[1])-1)
+}
+moduleRoute()
+window.addEventListener('hashchange',moduleRoute)

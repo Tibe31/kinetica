@@ -36,6 +36,7 @@ await page.click('#tools button:nth-child(4)')
 await page.click('#all')
 for(let i=0;i<8;i++){
  await page.click('#cards [data-id="'+i+'"]')
+ await page.click('#codeTopic summary')
  await page.click('#execute')
  assert.ok((await page.innerText('#result')).length>0)
  if(i===5){await page.click('#lab button');assert.match(await page.innerText('#lab output'),/Passi 10/)}
