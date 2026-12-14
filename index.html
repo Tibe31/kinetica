@@ -1,0 +1,23 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Kinetica • Unitree R1 EDU</title>
+<link rel="stylesheet" href="/style.css">
+<header><div class="wrap"><strong><svg width="36" height="32" viewBox="0 0 36 32" fill="currentColor"><path d="M0 29 10 3h7L7 29zm11 0 5-13L28 3h8L22 18l9 11h-9l-6-8-3 8z"/></svg>Kinetica</strong>
+<nav><button class="active" data-page="home"><i data-lucide="compass"></i>Esplora</button><button data-page="courses"><i data-lucide="layers"></i>Moduli</button><button data-page="terms"><i data-lucide="book-open"></i>Glossario</button></nav>
+<button id="search" data-page="search" aria-label="Cerca"><i data-lucide="search"></i><span>Cerca nella guida</span><kbd>/</kbd></button><button data-page="saved" title="Salvati"><i data-lucide="bookmark"></i></button><button id="progress" title="I tuoi progressi" data-page="progress"><i data-lucide="graduation-cap"></i><span></span></button></div></header>
+<main class="wrap">
+<section id="hero">
+<div class="intro"><small><b></b> PHYSICAL AI &nbsp; / &nbsp; GUIDA INTERATTIVA</small>
+<h1>Unitree R1 <em>EDU</em></h1>
+<p>Esplora l’anatomia del robot, impara a controllare il movimento e addestra la tua prima policy.</p>
+<div id="stats"></div>
+<div class="actions"><button id="start" class="primary"></button><button data-page="spec" class="outline"><i data-lucide="file-text"></i>Scheda tecnica</button></div></div>
+<div id="console" hidden></div><div id="view"><div id="grid"></div><div class="floor"></div><div id="status">Caricamento 3D…</div>
+<div id="stage"></div><div id="pins"></div>
+<div id="tools"></div><div class="hint"><i data-lucide="rotate-3d"></i>Ruota o tocca una parte</div>
+<div id="legend" hidden><span>● Sensori URDF</span><span>● Assi motore</span><span>● Batteria e scheda</span><br>Motori ed elettronica schematici</div><div id="pose" hidden></div></div><div id="strip"><button id="launch"><i data-lucide="sliders-horizontal"></i>Laboratorio 3D</button><button id="assemble">Scomponi</button><input id="split" type="range" min="0" max="100" value="0" aria-label="Scomposizione del robot"><output id="amount">0%</output></div>
+</section>
+<section id="courses"><div class="row"><h2>Moduli di apprendimento</h2><button id="all">Tutti i moduli <i data-lucide="arrow-right"></i></button></div><div id="cards"></div></section>
+<footer> Kinetica &nbsp; / &nbsp; Guida indipendente <button data-page="sources">Fonti e licenze ↗</button></footer>
+</main><dialog><div class="bar"><small id="label"></small><button title="Chiudi" id="close"><i data-lucide="x"></i></button></div><article></article></dialog>
+<script type="module" src="/main.js"></script></html>
+
+
