@@ -26,7 +26,7 @@ export async function robot(open){
   if(j.getAttribute('type')==='revolute'){
    const lim=j.querySelector('limit'), base=node.quaternion.clone(), axis=new T.Vector3(...vec(j.querySelector('axis').getAttribute('xyz')))
    const initial=name.includes('shoulder_roll')?(name.startsWith('left')?.52:-.52):name.includes('elbow')?1.05:0
-   joints[name]={node,axis,initial,min:+lim.getAttribute('lower'),max:+lim.getAttribute('upper'),set(v){this.value=v;node.quaternion.copy(base);node.rotateOnAxis(axis,v)}}
+   joints[name]={node,axis,base,initial,min:+lim.getAttribute('lower'),max:+lim.getAttribute('upper'),set(v){this.value=v;node.quaternion.copy(base);node.rotateOnAxis(axis,v)}}
    joints[name].set(initial)
   }
  }
@@ -63,6 +63,8 @@ export async function robot(open){
   renderer.setSize(w,h);update()
  }
  reset();new ResizeObserver(resize).observe(stage);controls.addEventListener('change',update)
+ // Capture the clean skeleton before the exploded view adds auxiliary geometry.
+ toggle.lessonModel={body:root.clone(),joints}
  const hideInfo=inspect(stage,camera,root,xml,joints)
  lab=deck({hideInfo,scene,root,nodes,joints,update,resize,lesson:open,pose,reset});renderer.setAnimationLoop(now=>{lab.frame(now);
   if(!dirty)return

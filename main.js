@@ -1,3 +1,4 @@
+import {learning,renderLearning} from './learning.js'
 import {architecture,title as architectureTitle,quiz as architectureQuiz,searchText} from './architecture.js'
 import {practices,mountPractice} from './practice.js'
 import {guide,chapter,go,runExperiment} from './path.js'
@@ -8,21 +9,23 @@ import {enhance,depth} from './course.js'
 import {createIcons,Compass,Route,Activity,Layers,BookOpen,Search,Bookmark,GraduationCap,FileText,Rotate3d,ArrowRight,X,Ruler,Weight,Axis3d,BatteryMedium,Plus,Minus,RotateCcw,SlidersHorizontal,Maximize,ArrowUpRight,BookmarkCheck,ArrowUp} from 'lucide'
 const icons={Compass,Route,Activity,Layers,BookOpen,Search,Bookmark,GraduationCap,FileText,Rotate3d,ArrowRight,X,Ruler,Weight,Axis3d,BatteryMedium,Plus,Minus,RotateCcw,SlidersHorizontal,Maximize,ArrowUpRight,BookmarkCheck,ArrowUp}
 import {robot} from './robot.js'
+import {attachLab} from './module-lab.js'
+import {studies} from './module-studies.js'
 const $=s=>document.querySelector(s), icon=n=>'<i data-lucide="'+n+'"></i>', refresh=()=>createIcons({icons})
 $('#stats').innerHTML=[['ruler','123 cm','Altezza'],['weight','≈29 kg','Peso'],['axis-3d','26–40','DOF'],['battery-medium','≈1 h','Autonomia']].map(([i,v,l])=>'<div class="stat">'+icon(i)+'<b>'+v+'</b><span>'+l+'</span></div>').join('')
 $('#tools').innerHTML=[['plus','Avvicina'],['minus','Allontana'],['rotate-ccw','Ripristina vista'],['sliders-horizontal','Modifica posa'],['maximize','Schermo intero']].map(([i,t])=>'<button title="'+t+'">'+icon(i)+'</button>').join('')
 $('#tools').lastElementChild.onclick=()=>document.fullscreenElement?document.exitFullscreen():$('#view').requestFullscreen()
 let edit
-robot((i,key)=>lesson(i,key)).then(fn=>edit=fn).catch(e=>{console.error(e);$('#status').textContent='3D non disponibile · verifica WebGL'})
+const modelReady=robot((i,key)=>lesson(i,key)).then(fn=>{edit=fn;return fn.lessonModel}).catch(e=>{console.error(e);$('#status').textContent='3D non disponibile · verifica WebGL'})
 const meta=[
  ['Anatomia e hardware','Che cosa ruota quando pieghi il gomito?','#baff59'],
  ['Sensori e percezione','Come sa R1 dove si trova la mano?','#58dcff'],
  ['Movimento e controllo','Come diventa un passo la richiesta di avanzare?','#ae94ff'],
  ['Comunicazione','Come viaggiano misure e comandi?','#ffab62'],
  ['Latenza e frequenze','Quando reagisce il motore?','#55ddec'],
- ['Training di una policy','Come si impara a scegliere il prossimo passo?','#bdff50'],
+ ['Reinforcement Learning da zero','Come si impara dalle conseguenze di un passo?','#bdff50'],
  ['Sim-to-real','Cosa cambia fuori dal simulatore?','#ffa164'],
- ['Diagnostica','Il robot si è fermato o mancano i dati?','#bfa9ff']]
+ ['Diagnostica e validazione','Il robot si è fermato o mancano i dati?','#bfa9ff']]
 function art(i){
  let s=''
  for(let k=0;k<16;k++){
@@ -39,13 +42,15 @@ function art(i){
 // Append the introductory module internally to preserve saved and completed IDs.
 const introId=meta.length
 meta.push([architectureTitle,'Chi decide dove andare e chi sceglie come muovere i giunti?'])
-const ids=[introId,...meta.slice(0,introId).map((_,i)=>i)]
-const numberOf=id=>id===introId?'00':'0'+(id+1)
+for(const [id,m] of Object.entries(learning))meta[id]=[m.title,m.ask,m.color]
+// Stable storage IDs are independent of the order in the course.
+const ids=[introId,0,1,2,3,4,9,10,5,11,12,13,14,15,6,7]
+const numberOf=id=>String(ids.indexOf(id)).padStart(2,'0')
 let expanded=false
 const done=JSON.parse(localStorage.done||'[]'), saved=JSON.parse(localStorage.saved||'[]')
 function render(){
  $('#progress span').textContent=Math.round(done.length/ids.length*100)+'%'
- $('#cards').innerHTML='<button data-id="'+introId+'" class="archCard"><small>MODULO 00 · '+(done.includes(introId)?'COMPLETATO ✓':'INIZIA QUI')+'</small><strong>'+architectureTitle+'</strong><span>'+meta[introId][1]+'</span><i aria-hidden="true">→</i></button>'+meta.slice(0,expanded?introId:4).map(([title,desc,c],i)=>'<button data-id="'+i+'" class="card" style="--c:'+c+'"><small>MODULO 0'+(i+1)+'</small>'+art(i)+'<h3>'+title+'</h3><p>'+desc+'</p><div class="row">'+(done.includes(i)?'Completato ✓':'3 lezioni · Quiz')+icon('arrow-up-right')+'</div></button>').join('')
+ $('#cards').innerHTML='<button data-id="'+introId+'" class="archCard"><small>MODULO 00 · '+(done.includes(introId)?'COMPLETATO ✓':'INIZIA QUI')+'</small><strong>'+architectureTitle+'</strong><span>'+meta[introId][1]+'</span><i aria-hidden="true">→</i></button>'+ids.slice(1,expanded?ids.length:5).map(i=>{const [title,desc,c]=meta[i];return '<button data-id="'+i+'" class="card" style="--c:'+c+'"><small>MODULO '+numberOf(i)+'</small>'+art(i)+'<h3>'+title+'</h3><p>'+desc+'</p><div class="row">'+(done.includes(i)?'Completato ✓':'3 lezioni · Quiz')+icon('arrow-up-right')+'</div></button>'}).join('')
  refresh()
 }
 render()
@@ -69,7 +74,7 @@ function moduleIndex(){
  const outline=$('#outline'),picker=$('#sectionPicker')
  const sections=[
   [article.querySelector('h2'),'Introduzione'],
-  ...Array.from(article.querySelectorAll('#lessonTopics > h3, .controllerReading > h3, #lessonTopics > .practiceEntry > summary'),el=>[el,el.textContent]),
+  ...Array.from(article.querySelectorAll('#lessonTopics > h3, .controllerReading > h3, .inlineLab > h3, #lessonTopics > .practiceEntry > summary'),el=>[el,el.textContent]),
   [article.querySelector('.reading'),'Approfondimenti tecnici'],
   [$('#codeTopic'),'Codice e laboratorio'],
   [$('#quiz').previousElementSibling,'Verifica e fonti']
@@ -109,11 +114,15 @@ function list(set){return set.map(i=>'<button class="item" data-id="'+i+'">'+(do
 $('#workshops>div').innerHTML=practices.map(([title,desc],i)=>'<button data-practice="'+i+'"><small>LAB 0'+(i+1)+' ↗</small><strong>'+title+'</strong><span>'+desc+'</span></button>').join('')
 function lesson(i,key){
  const intro=i===introId
- const q=intro?architectureQuiz:units[i][3]
- modal('MODULO '+numberOf(i)+(intro?' · INTRODUZIONE':' / 08'),'<button id="save"></button><h2>'+meta[i][0]+'</h2>'+'<div id="lessonTopics"></div>'+'<section id="lab"></section><small>VERIFICA</small><h3>'+q[0]+'</h3><div id="quiz">'+q.slice(1,4).map(s=>'<button class="item">'+s+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><div id="next"></div><h3>Fonti</h3>'+links(intro?[0,6,8]:units[i][4]),true)
+ const lessonData=learning[i]
+ const q=intro?architectureQuiz:lessonData?.quiz??units[i][3]
+ modal('MODULO '+numberOf(i)+(intro?' · INTRODUZIONE':' / 15'),'<button id="save"></button><h2>'+meta[i][0]+'</h2>'+'<div id="lessonTopics"></div>'+'<section id="lab"></section><small>VERIFICA</small><h3>'+q[0]+'</h3><div id="quiz">'+q.slice(1,4).map(s=>'<button class="item">'+s+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><div id="next"></div><h3>Fonti</h3>'+(lessonData?lessonData.sources.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(''):links(intro?[0,6,8]:units[i][4])),true)
  if(intro){
   $('#lab').remove()
   disposeLesson=architecture($('#lessonTopics'))
+ }else if(lessonData){
+  $('#lab').remove()
+  disposeLesson=renderLearning(i,modelReady)
  }else enhance(i,button=>{
   if(!edit){button.textContent='Attendi il caricamento del 3D';return}
   const args=[...document.querySelectorAll('#lab input')].map(e=>+e.value)
@@ -123,7 +132,8 @@ function lesson(i,key){
   ][i]:undefined
   showRobot();edit.launch(i,values)
  })
- for(const id of i===5?[0,1]:i===7?[2]:[]){
+ if(!intro&&!lessonData)disposeLesson=attachLab(i,modelReady)
+ for(const id of i===10?[0]:i===13?[1]:i===7?[2]:[]){
   const entry=document.createElement('details')
   entry.className='practiceEntry'
   entry.innerHTML='<summary>Laboratorio · '+practices[id][0]+'</summary><div></div>'
@@ -139,7 +149,7 @@ function lesson(i,key){
  function sync(){bookmark.innerHTML=icon(saved.includes(i)?'bookmark-check':'bookmark')+(saved.includes(i)?'Salvato':'Salva');refresh()}
  sync()
  bookmark.onclick=()=>{saved.includes(i)?saved.splice(saved.indexOf(i),1):saved.push(i);localStorage.saved=JSON.stringify(saved);sync()}
- if(!intro){
+ if(!intro&&!lessonData){
  if(key){const desc={camera_link:"Visione · La camera è solidale con la testa. Ruotando il collo cambia il campo osservato.",right_shoulder_pitch_link:"Spalla destra · Ruota il primo asse per osservare la traiettoria della mano.",waist_yaw_link:"Torso · La rotazione del busto trascina entrambe le braccia e la testa.",right_knee_link:"Ginocchio destro · Prova a fletterlo di 45° e osserva lo spostamento del piede.",left_ankle_roll_link:"Caviglia sinistra · Il rollio inclina il piede lateralmente. Il beccheggio ne solleva la punta."};article.querySelector("h2").insertAdjacentHTML("afterend","<p class=focus>"+desc[key]+"</p>")};lab(i,key,k=>{
  if(!edit){$('#try').textContent='Attendi il caricamento 3D';return}
  showRobot();edit(k);$('#view').scrollIntoView({block:'center'})
@@ -177,7 +187,7 @@ function page(p){
  const input=$('article input')
  input.oninput=()=>{
  const match=s=>s.toLowerCase().includes(input.value.toLowerCase().trim())
- $('#results').innerHTML=((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+(i===introId?searchText:JSON.stringify([introductions[i],observations[i],units[i],depth[i],drills[i]]))))))+(p==='search'?practices.map(([title,desc],i)=>match(title+' '+desc)?'<button class="item" data-practice="'+i+'">Laboratorio · '+title+' →</button>':'').join('')+searchCards(input.value):'')+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
+ $('#results').innerHTML=((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+(i===introId?searchText:JSON.stringify(learning[i]??[introductions[i],observations[i],studies[i],units[i],depth[i],drills[i]]))))))+(p==='search'?practices.map(([title,desc],i)=>match(title+' '+desc)?'<button class="item" data-practice="'+i+'">Laboratorio · '+title+' →</button>':'').join('')+searchCards(input.value):'')+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
  }
  input.oninput();input.focus()
  }
@@ -239,7 +249,7 @@ function route(){
  pendingLab?.abort()
  pendingLab=null
  const path=location.hash.slice(1)
- const module=path.match(/^modulo-([0-8])$/)
+ const module=path.match(/^modulo-(0?[0-9]|1[0-5])$/)
  const stage=path.match(/^tappa-([1-7])$/)
  const guided=!!stage||path==='studente'
  const physical=/^(mujoco|prova-[1-7](?:-si|-no)?)$/.test(path)

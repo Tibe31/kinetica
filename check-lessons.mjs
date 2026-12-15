@@ -57,13 +57,17 @@ try{
    assert.match(await example.innerText(),/legge B a 25 ms/)
   }
   if(i===5){
+   await page.click('#close')
+   await page.click('#cards [data-id="10"]')
    assert.match(await example.locator('.teacherSource').textContent(),/np.testing.assert_allclose/)
    const output=example.locator('pre[aria-live]')
    assert.match(await output.innerText(),/0,24208 rad/)
    await example.locator('input').fill('0')
    assert.match(await output.innerText(),/0,26502 rad/)
+   await page.click('#close')
+   await page.click('#cards [data-id="5"]')
   }
-  if(i<7)assert.equal(await page.getAttribute('#next button','data-id'),String(i+1))
+  if(i<7)assert.equal(await page.getAttribute('#next button','data-id'),String([1,2,3,4,9,11,7][i]))
   for(const s of await sections.all()){
    await s.locator('summary').first().click()
    await s.locator('summary').last().click()

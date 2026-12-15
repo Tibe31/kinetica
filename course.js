@@ -1,4 +1,4 @@
-import {followClock,followMessage,followNeuron} from './controller-reading.js'
+import {followClock,followMessage} from './controller-reading.js'
 import {reading} from './knowledge.js'
 import {go} from './path.js'
 import {units} from './lessons.js'
@@ -32,7 +32,7 @@ export function enhance(i,launch){
   }
   el.append(part)
  })
- if(i===3||i===4||i===5){
+ if(i===3||i===4){
   const example=document.createElement('section')
   example.className='controllerReading'
   if(i===3){
@@ -41,12 +41,10 @@ export function enhance(i,launch){
   }else if(i===4){
    body.querySelectorAll('.topic')[1].after(example)
    followClock(example)
-  }else{
-   body.querySelector('.topic').after(example)
-   followNeuron(example)
+
   }
  }
- body.insertAdjacentHTML('beforeend',reading([[7],[8],[9],[10],[11],[12,15,16,17,18],[13],[14]][i])+
+ body.insertAdjacentHTML('beforeend',reading([[7],[8],[9],[10],[11],[15],[2],[14]][i])+
   '<p>'+observations[i]+'</p><button id="toChapter" class="on">Percorso guidato · Tappa '+(bridges[i]+1)+' →</button>')
  article.querySelector('#toChapter').onclick=()=>{
   document.querySelector('dialog').close()
@@ -56,10 +54,16 @@ export function enhance(i,launch){
  const code=snippets[i].trim().replace('export ','')+'\n\nconsole.log('+name+'('+args.map(a=>JSON.stringify(a)).join(', ')+'))'
  const adjustable=i>=1&&i<=5
  const demo=['Muovi il gomito da 30° a 90°','Prova la distanza con due camere','Traccia la traiettoria ideale','Esplora gli indici dei 26 assi in 3D','Simula il ritardo di un comando','Addestra una regola a un solo peso','Confronta le risposte dei due bracci','Esamina il replay del gomito']
- article.querySelector('h2').insertAdjacentHTML('afterend','<p>'+introductions[i]+'</p><button class="primary demoLink">'+demo[i]+' →</button>')
+ article.querySelector('h2').insertAdjacentHTML('afterend','<p>'+introductions[i]+'</p><button class="primary labJump">Vai alla prova 3D ↓</button>')
+ article.querySelector('.labJump').onclick=()=>{
+  const heading=article.querySelector('.inlineLab > h3')
+  heading.tabIndex=-1
+  heading.scrollIntoView({block:'start'})
+  heading.focus({preventScroll:true})
+ }
  const lab=document.querySelector('#lab')
  lab.insertAdjacentHTML('beforebegin','<details class="topic" id="codeTopic"><summary>Apri il codice ed esegui l’esempio</summary><div class="row"><small>JAVASCRIPT · ESEGUIBILE</small><button id="copyCode">Copia codice</button></div><pre id="snippet"></pre><p>'+desc+'</p><button class="outline" id="execute">Esegui esempio</button><pre id="result" hidden></pre></details>')
- if(adjustable)lab.insertAdjacentHTML('afterend','<button class="primary demoLink apply">Simula con questi valori →</button>')
+ lab.insertAdjacentHTML('afterend','<button class="primary demoLink'+(adjustable?' apply':'')+'">'+demo[i]+(adjustable?' con questi valori':'')+' →</button>')
  article.querySelectorAll('.demoLink').forEach(button=>button.onclick=()=>launch(button))
  article.querySelector('#snippet').textContent=code
  article.querySelector('#execute').onclick=()=>{

@@ -70,7 +70,7 @@ try{
   await click('#close')
  }
  await click('nav [data-page=courses]')
- for(const [id,n] of [[5,2],[7,1]]){
+ for(const [id,n] of [[10,1],[13,1],[7,1]]){
   await click('#cards [data-id="'+id+'"]')
   assert.equal(await page.locator('.practiceEntry').count(),n)
   for(const s of await page.locator('.practiceEntry>summary').all())await s.click()

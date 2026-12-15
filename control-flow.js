@@ -113,8 +113,8 @@ export function controlFlow(el,data,config,seek,pause,cycle){
   root('.flowMath pre').textContent=math
   const link=root('.flowLessonLink')
   link.hidden=selected!==1&&!(selected===2&&neural)&&!(selected===3&&data.mode==='expert')
-  link.dataset.id=selected===1?'3':selected===2?'8':'5'
-  link.textContent=selected===1?'Modulo 4 · Segui un messaggio DDS →':selected===2?'Modulo 00 · Chi decide dove andare? →':'Modulo 6 · Dentro la rete del maestro →'
+  link.dataset.id=selected===1?'3':selected===2?'8':'10'
+  link.textContent=selected===1?'Modulo 4 · Segui un messaggio DDS →':selected===2?'Modulo 00 · Chi decide dove andare? →':'Modulo 07 · Dentro la rete del maestro →'
  }
  const math=root('.flowMath')
  root('.flowLessonLink').onclick=()=>select(selected)

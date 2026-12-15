@@ -80,7 +80,8 @@ assert.match(await page.innerText('#feedback'),/Corretto/)
 await page.click('#close')
 for(let i=0;i<8;i++){
  await page.click('#cards [data-id="'+i+'"]')
- assert.equal(await page.locator('.demoLink').count(),i>=1&&i<=5?2:1)
+ assert.equal(await page.locator('.demoLink').count(),1)
+ assert.equal(await page.locator('.labJump').count(),1)
  await page.click('#codeTopic summary')
  await page.click('#execute')
  assert.ok((await page.innerText('#result')).length>0)
@@ -89,6 +90,12 @@ for(let i=0;i<8;i++){
  assert.match(await page.innerText('#feedback'),/Corretto/)
  await page.click('#close')
  if(i===0){await checkGuide();await page.click('#all')}
+}
+for(const [id,answer] of [[9,1],[10,0],[11,2],[12,0],[13,1],[14,2],[15,1]]){
+ await page.click('#cards [data-id="'+id+'"]')
+ await page.locator('#quiz button').nth(answer).click()
+ assert.match(await page.innerText('#feedback'),/Corretto/)
+ await page.click('#close')
 }
 await page.click('#cards [data-id="2"]')
 await page.locator('#lab input').first().fill('0.55')

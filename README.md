@@ -2,15 +2,21 @@
 
 ## MuJoCo e percorso Physical AI
 
-Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. La pagina Percorso raccoglie sette tappe con prove in MuJoCo. La pagina Moduli contiene il modulo introduttivo **00 · Architettura di un robot intelligente** e gli otto moduli di approfondimento. Il confronto animato del modulo 00 usa quattro decisioni del maestro a parità di stato. Per rigenerarlo con la policy locale esegui `python -m physics.architecture` prima della build offline. Le 19 schede tecniche sono incluse in knowledge.json e ricercabili anche offline. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 resta fuori dal repository.
+Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. La pagina Percorso raccoglie sette tappe con prove in MuJoCo. La pagina Moduli contiene il modulo introduttivo **00 · Architettura di un robot intelligente** e quindici moduli di approfondimento. Il confronto animato del modulo 00 usa quattro decisioni del maestro a parità di stato. Per rigenerarlo con la policy locale esegui `python -m physics.architecture` prima della build offline. Le 19 schede tecniche sono incluse in knowledge.json e ricercabili anche offline. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 resta fuori dal repository.
 
 ## Laboratori interattivi
 
+I moduli 01–15 hanno una prova 3D integrata nella pagina, con avanzamento di 20 ms, grafico e domande di verifica. La [matrice del corso](VERIFICA-CORSO.md) indica per ogni prova quali dati sono reali della simulazione e quali sono esempi semplificati.
+
+Per aggiungere una prova, abbina la voce didattica in `module-studies.js` alla funzione di calcolo in `lesson-models.js` con lo stesso indice. `module-lab.js` coordina tempo, cursori e grafico. `lesson-view.js` usa uno scheletro separato, con le geometrie condivise del modello R1, senza modificare la posa della home. Le tracce dei moduli 04, 05 e 08 si rigenerano con `python -m physics.lesson_traces` prima della build offline.
+
+Per i moduli 06, 07 e 09–13 consulta `learning.js`, `learning-models.js` e `learning-examples.js`. Rigenera i confronti con `python -m physics.learning` prima di `npm run offline`. Il generatore usa lungo1, addestra due teste lineari in memoria e registra dodici episodi. I pesi dello studente nel laboratorio locale restano invariati. I numeri nei link indicano la nuova posizione nel corso. I segnalibri e i quiz interni conservano gli identificativi precedenti, incluso Training ora nel modulo 08.
+
 Nella home e nella pagina Moduli trovi tre prove che funzionano anche senza il server Python.
 
-- **Dentro un neurone** nel modulo 6 addestra una rete con due ingressi, due neuroni nascosti e un’uscita. Dopo cinque clic su **20 passi** confronta la correzione con i 30° del maestro. I pesi restano nella prova e non modificano lo studente MuJoCo.
-- **Dai dati alla sequenza** nel modulo 6 usa due episodi sintetici. Al fotogramma 2 confronta le previsioni sovrapposte, poi al 5 verifica cosa accade alla fine di un episodio. Gli esempi di ACT e diffusione illustrano i calcoli senza caricare modelli preaddestrati.
-- **Trova il guasto** nel modulo 8 richiede una diagnosi sostenuta da due letture dello stesso replay. Le tre tracce sintetiche usano un intervallo di 20 ms.
+- **Dentro un neurone** nel modulo 07 addestra una rete con due ingressi, due neuroni nascosti e un’uscita. Dopo cinque clic su **20 passi** confronta la correzione con i 30° del maestro. I pesi restano nella prova e non modificano lo studente MuJoCo.
+- **Dai dati alla sequenza** nel modulo 11 usa due episodi sintetici. Al fotogramma 2 confronta le previsioni sovrapposte, poi al 5 verifica cosa accade alla fine di un episodio. Gli esempi di ACT e diffusione illustrano i calcoli senza caricare modelli preaddestrati.
+- **Trova il guasto** nel modulo 15 richiede una diagnosi sostenuta da due letture dello stesso replay. Le tre tracce sintetiche usano un intervallo di 20 ms.
 
 Su Windows con Edge, dopo la build offline esegui `node check-practice.mjs` per controllare i gradienti, le finestre temporali e i percorsi interattivi.
 
