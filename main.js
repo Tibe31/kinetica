@@ -1,3 +1,4 @@
+import {architecture,title as architectureTitle,quiz as architectureQuiz,searchText} from './architecture.js'
 import {practices,mountPractice} from './practice.js'
 import {guide,chapter,go,runExperiment} from './path.js'
 import {searchCards,readCard} from './knowledge.js'
@@ -35,29 +36,85 @@ function art(i){
  }
  return '<svg class="art" viewBox="0 0 140 100" fill="none" stroke="currentColor" stroke-width=".8" opacity=".85">'+s+'</svg>'
 }
+// Append the introductory module internally to preserve saved and completed IDs.
+const introId=meta.length
+meta.push([architectureTitle,'Chi decide dove andare e chi sceglie come muovere i giunti?'])
+const ids=[introId,...meta.slice(0,introId).map((_,i)=>i)]
+const numberOf=id=>id===introId?'00':'0'+(id+1)
 let expanded=false
 const done=JSON.parse(localStorage.done||'[]'), saved=JSON.parse(localStorage.saved||'[]')
 function render(){
- $('#progress span').textContent=Math.round(done.length/8*100)+'%'
- $('#cards').innerHTML=meta.slice(0,expanded?8:4).map(([title,desc,c],i)=>'<button data-id="'+i+'" class="card" style="--c:'+c+'"><small>MODULO 0'+(i+1)+'</small>'+art(i)+'<h3>'+title+'</h3><p>'+desc+'</p><div class="row">'+(done.includes(i)?'Completato ✓':'3 lezioni · Quiz')+icon('arrow-up-right')+'</div></button>').join('')
+ $('#progress span').textContent=Math.round(done.length/ids.length*100)+'%'
+ $('#cards').innerHTML='<button data-id="'+introId+'" class="archCard"><small>MODULO 00 · '+(done.includes(introId)?'COMPLETATO ✓':'INIZIA QUI')+'</small><strong>'+architectureTitle+'</strong><span>'+meta[introId][1]+'</span><i aria-hidden="true">→</i></button>'+meta.slice(0,expanded?introId:4).map(([title,desc,c],i)=>'<button data-id="'+i+'" class="card" style="--c:'+c+'"><small>MODULO 0'+(i+1)+'</small>'+art(i)+'<h3>'+title+'</h3><p>'+desc+'</p><div class="row">'+(done.includes(i)?'Completato ✓':'3 lezioni · Quiz')+icon('arrow-up-right')+'</div></button>').join('')
  refresh()
 }
 render()
 import {units,terms,refs} from './lessons.js'
 import {lab} from './labs.js'
-const dialog=$('dialog'),article=$('article'), ids=meta.map((_,i)=>i)
-function modal(label,html){
+const dialog=$('dialog'),article=$('article')
+let disposeLesson
+function cleanupLesson(){disposeLesson?.();disposeLesson=null}
+dialog.addEventListener('close',()=>{if(!dialog.open)cleanupLesson()})
+function modal(label,html,isModule=false){
+ cleanupLesson()
+ dialog.classList.toggle('modulePage',isModule)
+ dialog.onscroll=null
+ $('#outline').replaceChildren()
+ $('#sectionPicker').replaceChildren()
  $('#label').textContent=label;article.innerHTML=html
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0;refresh()
 }
+function moduleIndex(){
+ const outline=$('#outline'),picker=$('#sectionPicker')
+ const sections=[
+  [article.querySelector('h2'),'Introduzione'],
+  ...Array.from(article.querySelectorAll('#lessonTopics > h3, .controllerReading > h3, #lessonTopics > .practiceEntry > summary'),el=>[el,el.textContent]),
+  [article.querySelector('.reading'),'Approfondimenti tecnici'],
+  [$('#codeTopic'),'Codice e laboratorio'],
+  [$('#quiz').previousElementSibling,'Verifica e fonti']
+ ]
+ outline.innerHTML='<small>IN QUESTO MODULO</small>'
+ function jump(i){
+  const [target]=sections[i]
+  if(target.matches('summary'))target.parentElement.open=true
+  if(i===0)dialog.scrollTop=0
+  else target.scrollIntoView({block:'start'})
+  target.tabIndex=-1
+  target.focus({preventScroll:true})
+ }
+ const buttons=sections.map(([,title],i)=>{
+  const button=document.createElement('button')
+  button.textContent=title
+  button.onclick=()=>jump(i)
+  outline.append(button)
+  picker.add(new Option(title,i))
+  return button
+ })
+ picker.onchange=()=>jump(picker.selectedIndex)
+ let current=-1
+ function syncIndex(){
+  const atEnd=dialog.scrollTop+dialog.clientHeight>=dialog.scrollHeight-2
+  const active=atEnd?sections.length-1:Math.max(0,sections.findLastIndex(([el])=>el.getBoundingClientRect().top<=112))
+  if(current===active)return
+  buttons[current]?.removeAttribute('aria-current')
+  buttons[active].setAttribute('aria-current','location')
+  picker.selectedIndex=current=active
+ }
+ dialog.onscroll=syncIndex
+ syncIndex()
+}
 function links(list){return list.map(i=>'<a target="_blank" rel="noopener" href="'+refs[i][1]+'">'+refs[i][0]+' ↗</a>').join('')}
-function list(set){return set.map(i=>'<button class="item" data-id="'+i+'">'+(done.includes(i)?'✓':'0'+(i+1))+' &nbsp; '+meta[i][0]+' →</button>').join('')}
+function list(set){return set.map(i=>'<button class="item" data-id="'+i+'">'+(done.includes(i)?'✓':numberOf(i))+' &nbsp; '+meta[i][0]+' →</button>').join('')}
 $('#workshops>div').innerHTML=practices.map(([title,desc],i)=>'<button data-practice="'+i+'"><small>LAB 0'+(i+1)+' ↗</small><strong>'+title+'</strong><span>'+desc+'</span></button>').join('')
 function lesson(i,key){
- const u=units[i],q=u[3]
- modal('MODULO 0'+(i+1)+' / 08','<button id="save"></button><h2>'+meta[i][0]+'</h2>'+'<div id="lessonTopics"></div>'+'<section id="lab"></section><small>VERIFICA</small><h3>'+q[0]+'</h3><div id="quiz">'+q.slice(1,4).map(s=>'<button class="item">'+s+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><div id="next"></div><h3>Fonti</h3>'+links(u[4]))
- enhance(i,button=>{
+ const intro=i===introId
+ const q=intro?architectureQuiz:units[i][3]
+ modal('MODULO '+numberOf(i)+(intro?' · INTRODUZIONE':' / 08'),'<button id="save"></button><h2>'+meta[i][0]+'</h2>'+'<div id="lessonTopics"></div>'+'<section id="lab"></section><small>VERIFICA</small><h3>'+q[0]+'</h3><div id="quiz">'+q.slice(1,4).map(s=>'<button class="item">'+s+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><div id="next"></div><h3>Fonti</h3>'+links(intro?[0,6,8]:units[i][4]),true)
+ if(intro){
+  $('#lab').remove()
+  disposeLesson=architecture($('#lessonTopics'))
+ }else enhance(i,button=>{
   if(!edit){button.textContent='Attendi il caricamento del 3D';return}
   const args=[...document.querySelectorAll('#lab input')].map(e=>+e.value)
   const [a,b,c]=args
@@ -75,22 +132,27 @@ function lesson(i,key){
   }
   $('#lessonTopics .reading').before(entry)
  }
+ const continuation=$('#next')
+ const next=ids[ids.indexOf(i)+1]
+ if(next!==undefined)continuation.innerHTML='<button class="on" data-id="'+next+'">Modulo '+numberOf(next)+' · '+meta[next][0]+' →</button>'
  const bookmark=$('#save')
  function sync(){bookmark.innerHTML=icon(saved.includes(i)?'bookmark-check':'bookmark')+(saved.includes(i)?'Salvato':'Salva');refresh()}
  sync()
  bookmark.onclick=()=>{saved.includes(i)?saved.splice(saved.indexOf(i),1):saved.push(i);localStorage.saved=JSON.stringify(saved);sync()}
+ if(!intro){
  if(key){const desc={camera_link:"Visione · La camera è solidale con la testa. Ruotando il collo cambia il campo osservato.",right_shoulder_pitch_link:"Spalla destra · Ruota il primo asse per osservare la traiettoria della mano.",waist_yaw_link:"Torso · La rotazione del busto trascina entrambe le braccia e la testa.",right_knee_link:"Ginocchio destro · Prova a fletterlo di 45° e osserva lo spostamento del piede.",left_ankle_roll_link:"Caviglia sinistra · Il rollio inclina il piede lateralmente. Il beccheggio ne solleva la punta."};article.querySelector("h2").insertAdjacentHTML("afterend","<p class=focus>"+desc[key]+"</p>")};lab(i,key,k=>{
  if(!edit){$('#try').textContent='Attendi il caricamento 3D';return}
  showRobot();edit(k);$('#view').scrollIntoView({block:'center'})
  })
+ }
+ moduleIndex()
  $('#quiz').querySelectorAll('button').forEach((b,n)=>b.onclick=()=>{
  const ok=n===q[4]
  $('#feedback').textContent=ok?'Corretto! '+q[5]:'Riprova. '+q[5]
  if(ok){
  if(!done.includes(i)){done.push(i);localStorage.done=JSON.stringify(done);render()}
  $('#quiz').querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('on')
- const next=ids.find(x=>x>i&&!done.includes(x))??ids.find(x=>!done.includes(x))
- $('#next').innerHTML=next===undefined?'<button class="primary" data-page="progress">Tutti i quiz superati ✓</button>':'<button class="primary" data-id="'+next+'">Prossimo modulo →</button>'
+ if(next===undefined)continuation.innerHTML='<button class="primary" data-page="progress">Vedi i risultati dei quiz →</button>'
  }
  })
 }
@@ -109,13 +171,13 @@ function page(p){
  if(p==='spec')modal('UNITREE / R1 EDU','<h2>Scheda tecnica</h2><p>Versione EDU per lo sviluppo. Il modello 3D usa il file R1 a 26 assi con colori illustrativi. La dotazione può variare in base all’ordine.</p>'+Object.entries({'Dimensioni in piedi':'1230 × 357 × 190 mm','Peso con batteria':'Circa 29 kg','Assi complessivi':'26–40 DOF','Gamba / braccio':'6 / 5 DOF base','Busto / testa':'2 / 2 DOF','Mani articolate':'Opzionali','Ginocchio':'−10° … +139°','Busto':'Yaw ±150° · Roll ±30°','Motori':'Sincroni a magneti permanenti','Sensori':'Camera binoculare · IMU','Encoder dei giunti':'Singoli e doppi','Audio':'4 microfoni · altoparlante','Connettività':'Wi-Fi 6 · Bluetooth 5.2','Processore base':'8 core','Calcolo aggiuntivo':'Opzioni Orin da 40 a 100 TOPS','Batteria':'Litio estraibile · circa 1 ora'}).map(([l,v])=>'<div class="item row"><span>'+l+'</span>'+v+'</div>').join('')+links([0,1,2]))
  if(p==='sources')modal('KINETICA','<h2>Fonti e licenze</h2><p>Guida didattica indipendente. Nessun collegamento al robot. Per l’hardware fai riferimento al manuale della tua variante. Geometrie e URDF di Unitree Robotics, licenza BSD 3-Clause.</p>'+links(refs.map((_,i)=>i)))
  if(p==='saved')modal('RACCOLTA','<h2>Moduli salvati</h2>'+(list(saved)||'<p>Usa “Salva” in un modulo per ritrovarlo qui.</p>'))
- if(p==='progress')modal('QUIZ DEI MODULI','<h2>'+done.length+' di 8 moduli completati</h2><p>Supera il quiz di ogni modulo. I progressi restano in questo browser.</p>'+list(ids))
+ if(p==='progress')modal('QUIZ DEI MODULI','<h2>'+done.length+' di '+ids.length+' moduli completati</h2><p>Supera il quiz di ogni modulo. I progressi restano in questo browser.</p>'+list(ids))
  if(['terms','search'].includes(p)){
  modal('KINETICA','<h2>'+(p==='terms'?'Glossario':'Cerca nella guida')+'</h2><input type="search" aria-label="Cerca" placeholder="Prova con DDS, policy, giunti…"><div id="results"></div>')
  const input=$('article input')
  input.oninput=()=>{
  const match=s=>s.toLowerCase().includes(input.value.toLowerCase().trim())
- $('#results').innerHTML=((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+JSON.stringify([introductions[i],observations[i],units[i],depth[i],drills[i]])))))+(p==='search'?practices.map(([title,desc],i)=>match(title+' '+desc)?'<button class="item" data-practice="'+i+'">Laboratorio · '+title+' →</button>':'').join('')+searchCards(input.value):'')+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
+ $('#results').innerHTML=((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+(i===introId?searchText:JSON.stringify([introductions[i],observations[i],units[i],depth[i],drills[i]]))))))+(p==='search'?practices.map(([title,desc],i)=>match(title+' '+desc)?'<button class="item" data-practice="'+i+'">Laboratorio · '+title+' →</button>':'').join('')+searchCards(input.value):'')+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
  }
  input.oninput();input.focus()
  }
@@ -177,7 +239,7 @@ function route(){
  pendingLab?.abort()
  pendingLab=null
  const path=location.hash.slice(1)
- const module=path.match(/^modulo-([1-8])$/)
+ const module=path.match(/^modulo-([0-8])$/)
  const stage=path.match(/^tappa-([1-7])$/)
  const guided=!!stage||path==='studente'
  const physical=/^(mujoco|prova-[1-7](?:-si|-no)?)$/.test(path)
@@ -204,7 +266,7 @@ function route(){
   $('#chapter').focus({preventScroll:true})
  }else if(offlineLab)connectLab(path)
  else if(physical)runExperiment()
- else if(module)lesson(+module[1]-1)
+ else if(module)lesson(ids[+module[1]])
  window.scrollTo(0,0)
 }
 route()

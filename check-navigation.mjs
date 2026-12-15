@@ -8,7 +8,7 @@ try{
  page.on('request',req=>{if(req.url().startsWith('http'))errors.push(req.url())})
  await page.goto(new URL('./Kinetica.html',import.meta.url).href)
  await page.waitForSelector('#pose option',{state:'attached'})
- for(const width of [320,390,768,1024,1366]){
+ for(const width of [320,390,768,1024,1366,1865]){
   await page.setViewportSize({width,height:850})
   for(const [section,target] of [['home','#hero'],['guide','#learning'],['courses','#courses']]){
    await page.click('nav [data-page="'+section+'"]')
@@ -21,6 +21,20 @@ try{
     if(width===1366)await page.screenshot({path:'.local/path-desktop.png'})
    }
   }
+  await page.click('#cards [data-id="3"]')
+  const layout=await page.locator('dialog').evaluate(el=>[el.offsetWidth,el.scrollWidth-el.clientWidth])
+  assert.equal(layout[0],width)
+  assert.equal(layout[1],0)
+  assert.equal(await page.isVisible('#outline'),width>900)
+  if(width>900)await page.locator('#outline button').nth(2).click()
+  else await page.selectOption('#sectionPicker','2')
+  const heading=await page.locator('#lessonTopics > h3').nth(1).boundingBox()
+  assert.ok(heading.y>=60&&heading.y<120)
+  await page.click('#close')
+  await page.click('#search')
+  assert.ok(await page.isHidden('#outline'))
+  assert.ok(await page.isHidden('#sectionPicker'))
+  await page.click('#close')
   await page.goBack()
   await page.waitForSelector('#learning')
   assert.ok(await page.isHidden('#courses'))

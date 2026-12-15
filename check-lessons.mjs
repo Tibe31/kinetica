@@ -43,6 +43,27 @@ try{
   await page.click('#cards [data-id="'+i+'"]')
   const sections=page.locator('#lessonTopics .topic')
   assert.equal(await sections.count(),3)
+  const example=page.locator('.controllerReading')
+  if(i===3){
+   assert.match(await example.innerText(),/obs\[14\] = 0,09523/)
+   await example.locator('select').selectOption({index:1})
+   assert.match(await example.innerText(),/self.idl\[23\] = 26/)
+   assert.match(await example.innerText(),/motor_cmd\[26\].*0,00467/)
+  }
+  if(i===4){
+   assert.equal(await example.locator('.chosen td').first().innerText(),'20')
+   await example.locator('input').fill('21')
+   assert.equal(await example.locator('.chosen td').first().innerText(),'40')
+   assert.match(await example.innerText(),/legge B a 25 ms/)
+  }
+  if(i===5){
+   assert.match(await example.locator('.teacherSource').textContent(),/np.testing.assert_allclose/)
+   const output=example.locator('pre[aria-live]')
+   assert.match(await output.innerText(),/0,24208 rad/)
+   await example.locator('input').fill('0')
+   assert.match(await output.innerText(),/0,26502 rad/)
+  }
+  if(i<7)assert.equal(await page.getAttribute('#next button','data-id'),String(i+1))
   for(const s of await sections.all()){
    await s.locator('summary').first().click()
    await s.locator('summary').last().click()

@@ -1,7 +1,8 @@
+import {followClock,followMessage,followNeuron} from './controller-reading.js'
 import {reading} from './knowledge.js'
 import {go} from './path.js'
 import {units} from './lessons.js'
-import {drills,bridges,introductions,observations} from './drills.js'
+import {drills,bridges,introductions,observations,lessonOrder} from './drills.js'
 import source from './examples.js?raw'
 import * as examples from './examples.js'
 import {sample} from './tiny.js'
@@ -13,23 +14,38 @@ export function enhance(i,launch){
  const article=document.querySelector('article')
 
  const body=article.querySelector('#lessonTopics')
- body.innerHTML=drills[i].map(([ask,short,test,result],k)=>{
+ body.innerHTML=lessonOrder[i].map((k,position)=>{
+  const [ask,paragraphs,test,result]=drills[i][k]
   const [name,p,script]=units[i][k]
   const [title,deep,task]=depth[i][k]
-  return '<h3>0'+(k+1)+' · '+name+'</h3><p>'+short+'</p><details class="topic"><summary>'+ask+'</summary><p>'+p+'</p><h4>'+title+'</h4><p>'+deep+'</p>'+(script?'<pre>'+script+'</pre>':'')+'<p class="focus">'+(task||'')+' '+test+'</p><details><summary>Verifica la previsione</summary><p>'+result+'</p></details></details>'
+  return '<h3>0'+(position+1)+' · '+name+'</h3><p>'+paragraphs.join('</p><p>')+'</p><details class="topic"><summary>'+ask+'</summary><p>'+p+'</p><h4>'+title+'</h4><p>'+deep+'</p>'+(script?'<pre>'+script+'</pre>':'')+'<p class="focus">'+(task||'')+' '+test+'</p><details><summary>Verifica la previsione</summary><p>'+result+'</p></details></details>'
  }).join('')
  body.querySelectorAll('.topic').forEach((el,k)=>{
-  const example=sample(i,k,rawExamples)
+  const example=sample(i,lessonOrder[i][k],rawExamples)
   const part=document.createElement('details')
   part.innerHTML='<summary>Calcola con JavaScript</summary><p></p><pre></pre><button class="outline">Esegui</button><output hidden></output>'
   part.querySelector('p').textContent=example.label
   part.querySelector('pre').textContent=example.code
   part.querySelector('button').onclick=()=>{
    const out=part.querySelector('output')
-   out.hidden=false;out.textContent=sample(i,k,rawExamples).value
+   out.hidden=false;out.textContent=sample(i,lessonOrder[i][k],rawExamples).value
   }
   el.append(part)
  })
+ if(i===3||i===4||i===5){
+  const example=document.createElement('section')
+  example.className='controllerReading'
+  if(i===3){
+   body.append(example)
+   followMessage(example)
+  }else if(i===4){
+   body.querySelectorAll('.topic')[1].after(example)
+   followClock(example)
+  }else{
+   body.querySelector('.topic').after(example)
+   followNeuron(example)
+  }
+ }
  body.insertAdjacentHTML('beforeend',reading([[7],[8],[9],[10],[11],[12,15,16,17,18],[13],[14]][i])+
   '<p>'+observations[i]+'</p><button id="toChapter" class="on">Percorso guidato · Tappa '+(bridges[i]+1)+' →</button>')
  article.querySelector('#toChapter').onclick=()=>{
@@ -39,7 +55,8 @@ export function enhance(i,launch){
  const [name,args,desc]=depth[i][3]
  const code=snippets[i].trim().replace('export ','')+'\n\nconsole.log('+name+'('+args.map(a=>JSON.stringify(a)).join(', ')+'))'
  const adjustable=i>=1&&i<=5
- article.querySelector('h2').insertAdjacentHTML('afterend','<p>'+introductions[i]+'</p><button class="primary demoLink">'+(adjustable?'Simula con valori predefiniti':'Apri simulazione 3D')+' →</button>')
+ const demo=['Muovi il gomito da 30° a 90°','Prova la distanza con due camere','Traccia la traiettoria ideale','Esplora gli indici dei 26 assi in 3D','Simula il ritardo di un comando','Addestra una regola a un solo peso','Confronta le risposte dei due bracci','Esamina il replay del gomito']
+ article.querySelector('h2').insertAdjacentHTML('afterend','<p>'+introductions[i]+'</p><button class="primary demoLink">'+demo[i]+' →</button>')
  const lab=document.querySelector('#lab')
  lab.insertAdjacentHTML('beforebegin','<details class="topic" id="codeTopic"><summary>Apri il codice ed esegui l’esempio</summary><div class="row"><small>JAVASCRIPT · ESEGUIBILE</small><button id="copyCode">Copia codice</button></div><pre id="snippet"></pre><p>'+desc+'</p><button class="outline" id="execute">Esegui esempio</button><pre id="result" hidden></pre></details>')
  if(adjustable)lab.insertAdjacentHTML('afterend','<button class="primary demoLink apply">Simula con questi valori →</button>')

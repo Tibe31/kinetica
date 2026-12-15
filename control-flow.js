@@ -32,6 +32,7 @@ export function controlFlow(el,data,config,seek,pause,cycle){
  <div class="flowInfo">
   <h3></h3><p></p><output class="flowExample"></output>
   <details class="flowMath"><summary>Nel codice e nei calcoli</summary><p></p><pre></pre></details>
+  <button class="flowLessonLink on" hidden></button>
   <div class="row"><button class="flowBack">← Indietro</button><button class="flowStep"></button></div>
  </div>
  <div class="flowTime"><output></output><input type="range" min="0" max="${data.frames.length-1}" aria-label="Tempo del ciclo di controllo"></div>
@@ -110,8 +111,13 @@ export function controlFlow(el,data,config,seek,pause,cycle){
   root('.flowExample').textContent=example
   root('.flowMath p').textContent=detail
   root('.flowMath pre').textContent=math
+  const link=root('.flowLessonLink')
+  link.hidden=selected!==1&&!(selected===2&&neural)&&!(selected===3&&data.mode==='expert')
+  link.dataset.id=selected===1?'3':selected===2?'8':'5'
+  link.textContent=selected===1?'Modulo 4 · Segui un messaggio DDS →':selected===2?'Modulo 00 · Chi decide dove andare? →':'Modulo 6 · Dentro la rete del maestro →'
  }
  const math=root('.flowMath')
+ root('.flowLessonLink').onclick=()=>select(selected)
  math.ontoggle=()=>{if(math.open)select(selected)}
  root('.flowBack').onclick=()=>select(selected-1)
  function select(k){

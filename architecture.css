@@ -1,0 +1,66 @@
+#cards .archCard{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px 20px;text-align:left;padding:22px 26px;background:linear-gradient(112deg,#142631,#101c22);border:1px solid #335763;border-radius:16px}
+.archCard small{color:#86e2ff}
+.archCard strong{font-size:clamp(20px,2vw,26px)}
+.archCard span{color:#c8d7dc;font-size:15px}
+.archCard i{grid-column:2;grid-row:1/4;font:24px var(--mono);color:var(--green)}
+#cards .archCard:hover{border-color:var(--green)}
+.archLab{border:1px solid #304652;border-radius:18px;padding:18px;background:radial-gradient(ellipse at top,#172e3b,#0d151c 72%);container-type:inline-size}
+.archInputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.archInputs label{min-width:0;font-size:14px;color:#c5dcdf}
+.archInputs select{padding:10px;text-overflow:ellipsis}
+.archMap{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 30px;margin:12px 0}
+.archMap button{min-width:0;background:#111b23;padding:14px 3px;flex-direction:column;gap:7px;border-radius:13px;border:1px solid #345365;color:#88dfff}
+.archMap button svg{fill:#111b23;stroke:currentColor;stroke-width:1.75;width:34px;height:34px}
+.archMap strong{font-size:15px;color:white}
+.archMap span{font:13px var(--mono)}
+.archMap button[aria-pressed=true]{color:var(--green);border-color:currentColor;box-shadow:0 0 18px #bbff501c;background:#203129}
+.archMap [data-hop="3"]{grid-area:2/3}
+.archMap [data-hop="4"]{grid-area:2/2}
+.archMap [data-hop="5"]{grid-area:2/1}
+.archLines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.archLines>path{fill:none;stroke-width:2;stroke:#537989}
+.archLines .pulse{stroke:var(--green);stroke-dasharray:34 16;animation:commandStream 1.4s linear infinite;animation-play-state:paused}
+.isPlaying .archLines .pulse{animation-play-state:running}
+.archLab{scroll-margin-top:78px}
+.archLab pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.archRoom{padding:18px;border:1px solid #335763;border-radius:16px;background:#0b141a;margin:22px 0}
+.archRoom svg{display:block;width:100%;max-width:580px;margin:0 auto 15px}
+.archRoom text{fill:#e2eef5;font-size:17px}
+.archRoom .planLine{stroke-dasharray:9 7}
+.archRoom .planDecision{line-height:1.55;margin-bottom:14px}
+article .archRoom p{font-size:14px;color:#a7bac5;margin-bottom:0}
+@media(prefers-reduced-motion:no-preference){.archRoom .planLine{animation:planRoute 1.2s linear infinite}}
+@keyframes planRoute{to{stroke-dashoffset:-32}}
+@keyframes commandStream{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){.archLines .pulse{animation:none;stroke-dasharray:none}}
+.archLegend{color:#8edbff;font-size:14px;margin:14px 0}
+.archControls{display:flex;flex-wrap:wrap;gap:8px}
+.archLab .archControls button{font-size:14px;padding:10px 12px;height:auto}
+.archNote{margin:20px 0 0}
+.archNote h4{margin:8px 0;font-size:19px}
+article .archLab p{font-size:15px;line-height:1.55;margin:9px 0}
+.archLab details{padding-top:14px;border-top:1px solid var(--line)}
+.archLab summary{cursor:pointer;color:var(--green)}
+.archCompare table{border-collapse:collapse;font:14px/1.6 var(--mono);width:100%;text-align:right}
+.archCompare :is(th,td){padding:8px 4px;border-bottom:1px solid #304652}
+.archCompare :is(td,th):first-child{text-align:left}
+.archCompare .active{color:var(--green)}
+@container(max-width:580px){
+ .archInputs{grid-template-columns:1fr;gap:0}
+ .archMap{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-right:8px}
+ .archMap [data-hop="3"]{grid-area:2/1}
+ .archMap [data-hop="4"]{grid-area:3/1}
+ .archMap [data-hop="5"]{grid-area:3/2}
+ .archMap button{padding:8px 2px}
+ .archMap button svg{width:24px;height:24px}
+ .archMap span{font-size:11px}
+ .archMap strong{font-size:13px}
+ .archCompare table{font:12px/1.5 Arial,sans-serif}
+ .archCompare :is(td,th){padding:6px 1px}
+}
+@media(max-width:480px){
+ #cards .archCard{padding:16px;gap:8px}
+ .archLab{padding:10px}
+ .archLab .archControls button{font-size:13px;padding:9px}
+ .archCompare table{font-size:11px}
+}

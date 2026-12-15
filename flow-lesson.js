@@ -29,24 +29,24 @@ export function explainStep(step,data,config,i,j,slot){
  case 1:
   return [
    'Come arrivano le misure al controller?',
-   'Il robot invia insieme le misure di tutti i giunti. Questo messaggio si chiama LowState. Il controller, il programma sul PC o sulla Jetson, prende dall’ultimo messaggio l’angolo e la velocità del giunto che stai seguendo.',
+   'Nel tuo esercizio Python, MuJoCo e il controller sono due programmi separati. Un ponte, il bridge, legge i giunti e l’unità inerziale nel simulatore e pubblica il loro stato in un messaggio LowState sul canale DDS rt/lowstate. Il controller si iscrive a quel canale all’avvio. Quando arriva un messaggio lo conserva. È il ciclo di controllo, ogni 5 ms, a leggere l’ultimo stato disponibile. Se nel frattempo non è arrivato nulla, rilegge lo stesso stato.',
    label+' · il controller legge '+angle(q)+' e '+angle(dq)+'/s',
-   'Immagina due elenchi numerati da zero. Nel messaggio questo giunto ha indice '+slot+'. Nell’elenco dei 24 giunti della policy ha indice '+j+'. '+(slot===j?'Qui i numeri coincidono. Per il polso destro, invece, il controller legge la voce 26 e la copia alla voce 23.':'Il controller riordina le misure perché il messaggio ha anche posti riservati a giunti che la policy non usa.')+' All’avvio JOINT_TO_IDL associa ogni nome alla sua posizione nel messaggio. OnLowState conserva l’ultimo messaggio ricevuto sul canale rt/lowstate. ReadState usa la corrispondenza già pronta.',
-   'motor_state['+slot+'].q  → q['+j+']  = '+n(q)+' rad\nmotor_state['+slot+'].dq → dq['+j+'] = '+n(dq)+' rad/s'
+   'L’SDK chiama OnLowState quando consegna un messaggio. ReadState salva in s un riferimento a quell’oggetto. Così, se arriva un altro messaggio mentre il programma sta leggendo gli angoli, anche le velocità vengono ancora dal primo. Nel messaggio questo giunto ha indice '+slot+'. Nella lista ordinata per la rete ha indice '+j+'. '+(slot===j?'Qui i numeri coincidono. Prova il polso destro per vedere perché serve la mappa.':'Il controller salta le posizioni che la rete non usa.')+' La tabella self.idl viene costruita una volta dai nomi nel modello ONNX. Qui ricostruiamo il percorso dai dati del replay in memoria. Gli arrivi DDS non sono registrati.',
+   'self.sub = ChannelSubscriber("rt/lowstate", LowState_)\nself.sub.Init(self.OnLowState, 10)\n\ndef OnLowState(self, msg: LowState_):\n    self.low_state = msg\n\n# ReadState · estratto\ns = self.low_state\nq = np.array([s.motor_state[i].q for i in self.idl], dtype=np.float32)\n\n'+data.names[j]+'\nself.idl['+j+'] = '+slot+'\nmotor_state['+slot+'].q  → q['+j+']  = '+n(q,5)+' rad\nmotor_state['+slot+'].dq → dq['+j+'] = '+n(dq,5)+' rad/s'
   ]
  case 2:
   return [
    neural?'Che cosa deve sapere la rete?':'Quali dati restano disponibili?',
-   neural?'Il controller unisce ciò che il robot sta facendo a ciò che gli chiedi di fare. Per ogni giunto calcola quanto l’angolo attuale si discosta dalla posa di riferimento. Questo scarto è uno degli 83 numeri che passa alla rete.':'Il replay registra le misure anche a rete esclusa. Puoi confrontare l’angolo con la posa di riferimento, ma in questa prova nessuna decisione viene chiesta alla rete.',
+   neural?'Immagina due copie di R1 nella stessa posa e con gli stessi dati dei sensori. Una deve avanzare, l’altra arretrare. Come potrebbe la rete distinguerle? Il controller aggiunge tre velocità richieste allo stato del corpo. In questa prova chiedi '+(f.obs[6]===0?'di restare sul posto':(f.obs[6]>0?'di avanzare':'di arretrare')+' a '+n(Math.abs(f.obs[6]),2)+' m/s')+'. La rete sceglie come coordinare i giunti per seguire la richiesta. La scelta della destinazione spetta a te o a un sistema di navigazione.':'Il replay registra le misure anche a rete esclusa. Puoi confrontare l’angolo con la posa di riferimento, ma in questa prova nessuna decisione viene chiesta alla rete.',
    'Angolo '+angle(q)+' · riferimento '+angle(home)+' · scarto '+angle(q-home),
-   'BuildObs prepara gli ingressi in un ordine preciso. I primi 11 numeri descrivono rotazione del busto (3), direzione della gravità (3), movimento richiesto (3) e fase del passo (2). Seguono tre gruppi di 24 valori. Per trovare questo giunto si somma il suo indice, '+j+', all’inizio di ogni gruppo.',
-   'obs[6] · velocità richiesta = '+n(f.obs[6])+' m/s\nobs['+(11+j)+'] · scarto = '+n(f.obs[11+j])+' rad\nobs['+(35+j)+'] · velocità = '+n(dq)+' rad/s\nobs['+(59+j)+'] · azione precedente = '+n(f.obs[59+j])
+   'Il controller costruisce una riga di 83 numeri. Il comando indica quanto avanzare, spostarsi lateralmente e ruotare per unità di tempo, rispetto al corpo. La fase indica a che punto del passo siamo. Per il giunto selezionato sottrae la posa di riferimento alla misura, così zero indica la posa di riferimento. BuildObs dispone i dati in ordine. I primi 11 numeri descrivono rotazione del busto (3), direzione della gravità (3), movimento richiesto (3) e fase del passo (2). Seguono tre gruppi di 24 valori. Per trovare questo giunto si somma il suo indice, '+j+', all’inizio di ogni gruppo.',
+   'q['+j+'] − posa['+j+'] = '+n(q,5)+' − ('+n(home,5)+') ≈ '+n(f.obs[11+j],5)+' rad\nobs[6] · avanti = '+n(f.obs[6])+' m/s\nobs[7] · laterale = '+n(f.obs[7])+' m/s\nobs[8] · rotazione = '+n(f.obs[8])+' rad/s\nobs['+(11+j)+'] · scarto = '+n(f.obs[11+j])+' rad\nobs['+(35+j)+'] · velocità = '+n(dq)+' rad/s\nobs['+(59+j)+'] · azione precedente = '+n(f.obs[59+j])
   ]
  case 3:
   if(!neural)return ['Chi decide il movimento?',free?'I motori sono spenti. La gravità e i contatti continuano ad agire sul corpo.':'Il controller chiede sempre la stessa posa. Il motore corregge gli scostamenti senza usare una rete neurale.','Rete esclusa','Durante questa prova il controller salta il calcolo della policy.',free?'Coppia richiesta = 0 N·m':'Angolo richiesto = '+n(home)+' rad']
   return [
    'Che cosa decide la rete?',
-   'La policy è la regola che il robot ha imparato per scegliere un’azione. Ogni 20 ms il controller le passa gli 83 numeri e ottiene una proposta per ogni giunto. Il controller deve ancora convertire ciascuna proposta in un angolo.',
+   'Il controller presenta alla rete una riga di 83 numeri. Uno stesso angolo può richiedere correzioni diverse se il corpo sta cadendo o si sta già rialzando. Per questo la rete usa l’intera riga per produrre 24 risposte. Segui la risposta alla posizione '+j+'. Il suo segno indica da che parte spostare il bersaglio rispetto alla posa di riferimento. Per sapere di quanto, serve la scala di questo giunto.',
    label+' · proposta '+n(f.action[j],4)+' → variazione rispetto alla posa '+angle(f.action[j]*scale),
    (data.mode==='student'?'Lo studente usa la prima parte della rete del maestro e i pesi appresi dalle dimostrazioni.':'Il controller esegue il modello policy.onnx con session.run.')+' Ogni uscita è un numero senza unità. Moltiplicandolo per la scala del giunto si ottiene lo scostamento desiderato in radianti. Con un ritardo, questa proposta verrà usata più avanti.',
    '83 ingressi → 24 azioni\nAzione['+j+'] × scala = '+n(f.action[j],5)+' × '+n(scale,5)+' ≈ '+n(f.action[j]*scale,4)+' rad'
@@ -58,10 +58,10 @@ export function explainStep(step,data,config,i,j,slot){
   const timing=!neural?'Il bersaglio è sempre la posa di riferimento.':!source?'Le prime proposte sono ancora in attesa. Il controller usa una variazione pari a zero.':config.delay?'Con '+config.delay*20+' ms di ritardo usa la proposta di '+n(source.t,2)+' s invece di quella appena calcolata.':'Il controller somma la variazione proposta dalla rete all’angolo di riferimento.'
   return [
    'Quale angolo chiede il controller?',
-   timing+' Il messaggio di ritorno, LowCmd, indica al motore quale angolo cercare di raggiungere.',
+   timing+' Nel controller Python il percorso si inverte. Il programma scrive il bersaglio in LowCmd e lo pubblica su rt/lowcmd. Il bridge legge il comando e lo confronta con la posizione corrente. Lo stesso campo q che in LowState descriveva una misura ora esprime un obiettivo.',
    'Angolo misurato '+angle(q)+' → angolo richiesto '+angle(target),
    'Sul canale rt/lowcmd il programma scrive il bersaglio nella stessa posizione in cui aveva letto la misura in LowState. Qui q indica l’angolo desiderato. La velocità richiesta è zero. I parametri kp e kd stabiliscono quanto correggere l’errore e quanto frenare il movimento.',
-   'motor_cmd['+slot+'].q = '+n(home)+' + ('+n(applied)+') × '+n(scale)+' ≈ '+n(target)+' rad\ndq = 0 rad/s   ·   kp = '+n(data.kp[j],2)+'   ·   kd = '+n(data.kd[j],2)+'   ·   tau = 0 N·m'
+   'motor_cmd['+slot+'].q = '+n(home,5)+' + ('+n(applied,5)+') × '+n(scale,5)+' ≈ '+n(target,5)+' rad\ndq = 0 rad/s   ·   kp = '+n(data.kp[j],2)+'   ·   kd = '+n(data.kd[j],2)+'   ·   tau = 0 N·m'
   ]
  }
  case 5:

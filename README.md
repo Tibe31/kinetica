@@ -2,7 +2,7 @@
 
 ## MuJoCo e percorso Physical AI
 
-Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. La pagina Percorso raccoglie sette tappe con prove in MuJoCo. La pagina Moduli contiene otto lezioni con quiz. Le 19 schede tecniche sono incluse in knowledge.json e ricercabili anche offline. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 resta fuori dal repository.
+Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. La pagina Percorso raccoglie sette tappe con prove in MuJoCo. La pagina Moduli contiene il modulo introduttivo **00 · Architettura di un robot intelligente** e gli otto moduli di approfondimento. Il confronto animato del modulo 00 usa quattro decisioni del maestro a parità di stato. Per rigenerarlo con la policy locale esegui `python -m physics.architecture` prima della build offline. Le 19 schede tecniche sono incluse in knowledge.json e ricercabili anche offline. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 resta fuori dal repository.
 
 ## Laboratori interattivi
 
