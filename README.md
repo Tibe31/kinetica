@@ -2,11 +2,21 @@
 
 ## MuJoCo e percorso Physical AI
 
-Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. Il percorso in sette tappe collega gli esperimenti, gli esercizi e la wiki locale. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 e l’indice delle note sono privati e restano fuori dal repository.
+Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. La pagina Percorso raccoglie sette tappe con prove in MuJoCo. La pagina Moduli contiene otto lezioni con quiz. Le 19 schede tecniche sono incluse in knowledge.json e ricercabili anche offline. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 resta fuori dal repository.
+
+## Laboratori interattivi
+
+Nella home e nella pagina Moduli trovi tre prove che funzionano anche senza il server Python.
+
+- **Dentro un neurone** nel modulo 6 addestra una rete con due ingressi, due neuroni nascosti e un’uscita. Dopo cinque clic su **20 passi** confronta la correzione con i 30° del maestro. I pesi restano nella prova e non modificano lo studente MuJoCo.
+- **Dai dati alla sequenza** nel modulo 6 usa due episodi sintetici. Al fotogramma 2 confronta le previsioni sovrapposte, poi al 5 verifica cosa accade alla fine di un episodio. Gli esempi di ACT e diffusione illustrano i calcoli senza caricare modelli preaddestrati.
+- **Trova il guasto** nel modulo 8 richiede una diagnosi sostenuta da due letture dello stesso replay. Le tre tracce sintetiche usano un intervallo di 20 ms.
+
+Su Windows con Edge, dopo la build offline esegui `node check-practice.mjs` per controllare i gradienti, le finestre temporali e i percorsi interattivi.
 
 ## Guida statica
 
-Dopo il primo clone esegui `npm ci` e `npm run offline` per generare il file autonomo. Apri Kinetica.html in Edge o Chrome recente con WebGL 2. Il file è autonomo per l’esploratore e gli otto moduli originali. MuJoCo e la wiki richiedono il server Python locale. Il browser conserva moduli salvati e quiz superati in localStorage. Il file locale e il server hanno archivi separati.
+Dopo il primo clone esegui `npm ci` e `npm run offline` per generare il file autonomo. Apri Kinetica.html in Edge o Chrome recente con WebGL 2. Il file comprende esploratore, percorso e moduli. Le simulazioni MuJoCo e l’ispezione dei pesi richiedono il server Python locale. Il browser conserva moduli salvati e quiz superati in localStorage. Il file locale e il server hanno archivi separati.
 
 ## Sviluppo
 

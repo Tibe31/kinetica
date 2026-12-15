@@ -1,4 +1,3 @@
-from pathlib import Path
 """Local-only HTTP interface. Serves the built guide, never the source or ONNX."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import hashlib
@@ -78,18 +77,6 @@ class Lab:
                     home=e.home.tolist(),scale=e.scale.tolist(),kp=e.kp.tolist(),kd=e.kd.tolist(),
                     report=self.report,weight=float(e.m.body_mass.sum()))
 
-def notebook(payload):
-    index=POLICY.with_name("notes.json")
-    if not index.exists():
-        return {"titles":[]}
-    files=[Path(n) for n in json.loads(index.read_text(encoding="utf-8-sig"))]
-    if "index" not in payload:
-        return {"titles":[p.stem for p in files]}
-    p=files[int(number(payload,"index",0,0,len(files)-1))]
-    if p.suffix.lower()!=".md" or not p.is_file():
-        raise ValueError("Nota non disponibile")
-    return {"text":p.read_text(encoding="utf-8-sig")}
-
 class Handler(BaseHTTPRequestHandler):
     def send(self,status,data=b"",mime="application/json"):
         self.send_response(status)
@@ -99,6 +86,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control","no-store")
         self.send_header("X-Content-Type-Options","nosniff")
         origin=self.headers.get("Origin")
+        # The standalone HTML may check readiness, but cannot call the simulation API.
+        if self.path=="/api/health" and origin=="null":
+            self.send_header("Access-Control-Allow-Origin","null")
         if origin in ORIGINS and self.path=="/api/episode":
             self.send_header("Access-Control-Allow-Origin",origin)
             self.send_header("Access-Control-Allow-Methods","POST, OPTIONS")
@@ -109,6 +99,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path=unquote(urlsplit(self.path).path)
+        if self.headers.get("Host")==HOST and self.path=="/api/health":
+            return self.send(200,b'{"service":"kinetica","ready":true}')
         if self.headers.get("Host")!=HOST or not (path=="/" or path.startswith("/assets/")):
             return self.send(404)
         file=(DIST / (path.lstrip("/") or "index.html")).resolve()
@@ -121,7 +113,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send(204)
 
     def do_POST(self):
-        if (self.path not in ("/api/episode","/api/notes","/api/weights") or self.headers.get("Host")!=HOST or
+        if (self.path not in ("/api/episode","/api/weights") or self.headers.get("Host")!=HOST or
             self.headers.get("Origin") not in ORIGINS or self.headers.get_content_type()!="application/json"):
             return self.send(403)
         if not lock.acquire(False):
@@ -133,10 +125,10 @@ class Handler(BaseHTTPRequestHandler):
             p=json.loads(self.rfile.read(n))
             if not isinstance(p,dict):
                 raise ValueError("formato")
-            if self.path in ("/api/notes","/api/weights"):
+            if self.path=="/api/weights":
                 if self.headers.get("Origin")!="http://"+HOST:
                     return self.send(403)
-                result=notebook(p) if self.path=="/api/notes" else lab.inspect_weights(p)
+                result=lab.inspect_weights(p)
             else:
                 result=lab.request(p)
             payload=json.dumps(result,allow_nan=False,separators=(",",":")).encode()

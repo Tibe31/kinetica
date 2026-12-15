@@ -58,6 +58,7 @@ export async function robot(open){
  }
  function resize(){
   const w=stage.clientWidth,h=stage.clientHeight
+  if(!w||!h)return
   camera.aspect=w/h;camera.zoom=zoom*(lab?.scale()??1)*Math.min(1,camera.aspect/0.85);camera.updateProjectionMatrix()
   renderer.setSize(w,h);update()
  }

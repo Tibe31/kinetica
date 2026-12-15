@@ -93,7 +93,7 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
     params.map(([l,min,max,value,step],k)=>'<label>'+l+'<b></b><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(values?.[k]??value)+'"></label>').join('')+
     '<output id="readout"></output><div class="row"><input aria-label="Tempo della simulazione" id="seek" type="range" min="0" max="4000" step="1" value="0"><output id="stamp"></output></div><div class="actions"><button class="primary" id="send"></button><button id="learn">Lezione ↗</button></div>'
   $('#demo').value=i;$('#demo').onchange=e=>launch(+e.target.value)
-  if(i===0){$('#axis').value='right_shoulder_pitch';$('#axis').onchange=begin}
+  if(i===0){$('#axis').value='left_elbow';$('#axis').onchange=begin}
   $('#leave').onclick=exit
   $('#learn').onclick=()=>{pause();lesson(mode)}
   $('#send').onclick=()=>{

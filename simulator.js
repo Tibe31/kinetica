@@ -2,12 +2,12 @@ import {joint,stereo,trajectory,decode,timing,train,transfer,replay} from './exa
 const deg=180/Math.PI
 const fixed=n=>n.toFixed(2)
 export const demos=[
- ['Rotazione di un giunto',[['Angolo °',-180,180,-65,1]],'Il limite URDF taglia le richieste fuori intervallo. Osserva la catena a valle.'],
+ ['Rotazione di un giunto',[['Angolo °',-180,180,90,1]],'Il gomito sinistro parte da 30°. Segui la mano mentre l’angolo cambia. Il modello mostra la posa e limita gli angoli secondo il file URDF.'],
  ['Puntamento stereo',[['Centro oggetto · px',-400,400,240,5],['Disparità · px',1,100,20,1],['Focale · px',200,900,500,1],['Base · mm',30,150,60,1]],'Calibrazione ipotetica. Il segmento azzurro indica la direzione dello sguardo in pianta.'],
  ['Traiettoria del corpo',[['Avanti · m/s',-1,1,.35,.05],['Laterale · m/s',-1,1,0,.05],['Rotazione · rad/s',-2,2,.45,.05],['Durata · s',1,6,4,1]],'La camera segue il bacino. La griglia resta fissa. Il passo è illustrativo, senza dinamica di contatto.'],
  ['Lettura di LowState',[['Indice logico',0,25,14,1],['Posizione · °',-90,90,-40,1]],'Riproduzione di un messaggio sintetico con la mappa IDL dell’esempio R1. Il movimento interpola la lettura.'],
  ['Ritardo del comando',[['Policy · Hz',10,200,50,5],['Rete · ms',0,65,20,1],['Calcolo · ms',1,50,5,1]],'Tempo rallentato 20×. Evento a 7 ms, invio su tick di 2 ms. La durata del gesto è arbitraria.'],
- ['Policy di velocità',[['Passi di training',0,100,8,1],['Penalità λ',0,3,.2,.1],['Learning rate',.01,.22,.1,.01]],'Il guadagno appreso scala il comando di 0,5 m/s. Confronta la distanza per λ = 0 e λ = 3.'],
+ ['Policy di velocità',[['Passi di training',0,100,8,1],['Penalità λ',0,3,.2,.1],['Learning rate',.01,.22,.1,.01]],'Qui impari un solo peso, senza la rete di MuJoCo. Il peso moltiplica il comando di 0,5 m/s. Confronta la distanza per λ = 0 e λ = 3.'],
  ['Confronto sim-to-real',[['Ritardo · ms',0,900,300,10],['Costante τ · ms',50,1100,450,10]],'Il braccio destro segue il riferimento, il sinistro un sistema del primo ordine ipotetico.'],
  ['Replay di un guasto',[['Buco nei dati · ms',0,1800,900,100],['Età massima · ms',100,600,200,50]],'Il gomito mantiene l’ultimo dato. Il colore del messaggio segnala quando scade. Nessuna azione di sicurezza reale.']
 ]
@@ -20,7 +20,10 @@ export function simulate(i,params,time,machine,selected) {
  const move=(name,target,ratio=ease(t/1.35))=>{
   const {min,max,initial}=limits(name)
   const end=joint(target*deg,min,max)
-  set(name,initial+(end-initial)*ratio)
+  const start=i===0&&name==='left_elbow'?Math.PI/6:initial
+  const current=start+(end-start)*ratio
+  set(name,current)
+  if(i===0)return fixed(current*deg)+'° · obiettivo '+fixed(end*deg)+'° · scarto '+fixed((end-current)*deg)+'°'
   return fixed(end*deg)+'°'
  }
  if(i===0)return selected+' → '+move(selected,a/deg)

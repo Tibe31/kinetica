@@ -1,3 +1,4 @@
+import {explainStep,jointLabel} from './flow-lesson.js'
 import {model} from './flow-models.js'
 
 import './control-flow.css'
@@ -14,7 +15,8 @@ for(const [side,leg,arm] of [['left',0,15],['right',6,22]]){
   parts.forEach((name,k)=>slots[side+'_'+name+'_joint']=offset+k)
  }
 }
-const names=['Sensori','LowState','BuildObs','Policy','LowCmd','Motore']
+const names=['Sensori','Stato','Ingressi','Policy','Comando','Motore']
+const actions=['Invia le misure','Prepara i dati','Consulta la rete','Prepara il comando','Aziona il motore','Mostra il movimento']
 const colors=['#5bdeff','#5bdeff','#abaaff','#abaaff','#baff50','#ffac55']
 export function controlFlow(el,data,config,seek,pause,cycle){
  const neural=['expert','student'].includes(data.mode),free=data.mode==='free'
@@ -24,10 +26,14 @@ export function controlFlow(el,data,config,seek,pause,cycle){
  <button class="leaveCycle">← Torna al replay</button>
  <div class="row"><small class="flowTitle"></small><div class="flowTools"><button class="tour">▷ Segui un ciclo</button><button class="flowNext">+20 ms →</button></div></div>
  <div class="deployment"><span>Schema · controller Python su</span><select aria-label="Computer del controller · schema"><option>PC esterno</option><option>Jetson a bordo</option></select><p></p></div>
- <div class="flowHosts"><strong>Robot R1</strong><strong>DDS · schema</strong><strong>Controller <small>PC esterno</small></strong></div>
+ <div class="flowHosts"><strong>Robot R1</strong><strong>Messaggi DDS</strong><strong>Controller <small>PC esterno</small></strong></div>
  <div class="flowNodes">${names.map((name,k)=>`<button data-node="${k}" style="--tone:${colors[k]}"><span>0${k+1} · ${name}</span><i>${icons[k]}</i><b></b><small></small><u aria-hidden="true"></u></button>`).join('')}</div>
  <div class="feedbackLine"><span></span></div>
- <div class="flowInfo"><div class="row"><h3></h3><button class="flowStep"></button></div><p></p><pre></pre></div>
+ <div class="flowInfo">
+  <h3></h3><p></p><output class="flowExample"></output>
+  <details class="flowMath"><summary>Nel codice e nei calcoli</summary><p></p><pre></pre></details>
+  <div class="row"><button class="flowBack">← Indietro</button><button class="flowStep"></button></div>
+ </div>
  <div class="flowTime"><output></output><input type="range" min="0" max="${data.frames.length-1}" aria-label="Tempo del ciclo di controllo"></div>
  <details><summary>Dentro il controller Python · 200 Hz e 50 Hz</summary>
  <p>Il controller è un programma Python. Il file policy.onnx contiene la rete e i pesi. Il programma apre il file con ort.InferenceSession e usa session.run per calcolare le azioni. Il tuo script specifica CPUExecutionProvider, quindi esegue la rete sulla CPU anche su Jetson. La GPU richiede un provider compatibile configurato esplicitamente. La scelta del computer qui cambia solo lo schema. La simulazione continua sul server locale.</p>
@@ -40,7 +46,7 @@ export function controlFlow(el,data,config,seek,pause,cycle){
  function describeHost(){
   root('.flowHosts small').textContent=host.value
   const route=host.selectedIndex?'La Jetson è sul robot. Lo stato e i comandi passano tra componenti a bordo.':'Il PC scambia stato e comandi con il robot attraverso la rete.'
-  root('.deployment p').textContent=route+' '+(data.mode==='expert'?'Il controller esegue policy.onnx sulla CPU di questo computer con ONNX Runtime.':neural?'Qui lo studente usa le feature del maestro e i pesi appresi.':'La policy è esclusa in questa prova.')
+  root('.deployment p').textContent=route+' '+(data.mode==='expert'?'Il programma esegue la rete salvata in policy.onnx.':neural?'Il programma usa lo studente che hai addestrato.':'La rete è esclusa in questa prova.')+' In questo replay MuJoCo scambia i dati in memoria.'
  }
  host.onchange=()=>{describeHost();if(selected===3)update(index,j,el.classList.contains('running'))}
  describeHost()
@@ -57,6 +63,7 @@ export function controlFlow(el,data,config,seek,pause,cycle){
  }
  tour.onclick=()=>{
   if(timer){select(selected);return}
+  math.open=false
   cycle.enter()
   if(index===data.frames.length-1)seek(0)
   select(0)
@@ -65,7 +72,7 @@ export function controlFlow(el,data,config,seek,pause,cycle){
    if(!el.isConnected||el.closest('[hidden]')){stop();return}
    if(selected===5){move();return}
    selected++;update(index,j,false)
-  },3500)
+  },10000)
   update(index,j,false)
  }
  const next=root('.flowNext'),step=root('.flowStep'),slider=root('input')
@@ -73,15 +80,14 @@ export function controlFlow(el,data,config,seek,pause,cycle){
   if(timer&&(i!==index||joint!==j||playing))stop()
   index=i;j=joint
   cycle.frozen(i,j)
-  const f=data.frames[i],after=data.frames[i+1],lag=i-config.delay
-  const a=lag<0?0:data.frames[lag].action[j]
-  const q=f.q[j],dq=f.obs[35+j],target=f.target[j],kp=data.kp[j],kd=data.kd[j]
+  const f=data.frames[i],after=data.frames[i+1]
+  const q=f.q[j],dq=f.obs[35+j],target=f.target[j]
   const slot=slots[data.names[j]]
-  const value=[fmt(q)+' rad','rt/lowstate','83 valori',neural?'24 azioni':'Esclusa',free?'Disattivato':fmt(target)+' rad',fmt(f.torque[j],2)+' N·m']
-  root('.flowTitle').textContent='CICLO DI CONTROLLO · '+data.names[j].replace('_joint','')+' · '+(timer?'passaggio '+(selected+1)+'/6 · tempo rallentato':document.querySelector('#motor').value==='all'?'esempio':'50 Hz')
+  const value=[fmt(q)+' rad','LowState','83 valori',neural?'24 azioni':'Esclusa',free?'Disattivato':fmt(target)+' rad',fmt(f.torque[j],2)+' N·m']
+  root('.flowTitle').textContent='CICLO DI CONTROLLO · '+jointLabel(data.names[j])+' · '+(timer?'passaggio '+(selected+1)+'/6 · tempo rallentato':document.querySelector('#motor').value==='all'?'esempio':'50 Hz')
   el.classList.toggle('running',playing)
   nodes[3].classList.toggle('bypass',!neural)
-  const captions=['dq '+fmt(dq,2)+' rad/s','motor_state['+slot+']','vx '+fmt(f.obs[6],2)+' m/s',neural?'a['+j+'] = '+fmt(f.action[j]):'nessuna rete',free?'—':'rt/lowcmd','PD · 5 ms']
+  const captions=['Velocità '+fmt(dq,2)+' rad/s','Verso il programma','Avanti '+fmt(f.obs[6],2)+' m/s',neural?'Azione '+fmt(f.action[j]):'Nessuna rete',free?'—':'LowCmd',free?'Spento':'Ogni 5 ms']
   nodes.forEach((node,k)=>{
    node.querySelector('small').textContent=captions[k]
    node.querySelector('b').textContent=value[k]
@@ -90,37 +96,33 @@ export function controlFlow(el,data,config,seek,pause,cycle){
   const readings=[...f.obs.slice(0,3),...f.root.slice(3,7),q,dq,...f.q.slice(0,3)]
   bars.forEach((bar,k)=>bar.setAttribute('d','M'+(16+k*8)+' 37v'+(-26*Math.tanh(readings[k]*2)).toFixed(2)))
   lever.setAttribute('transform','rotate('+(q*180/Math.PI)+' 60 35)')
-  root('.feedbackLine span').textContent=after?'↩ Sensori a +20 ms · '+fmt(after.q[j])+' rad':'Fine replay · ultima misura'
+  root('.feedbackLine span').textContent=after?'↩ Nuova lettura dopo 20 ms':'Fine replay · ultima misura'
   slider.value=i
-  root('output').textContent=fmt(f.t,2)+' s'
+  root('.flowTime output').textContent=fmt(f.t,2)+' s'
   next.disabled=!after
-  step.textContent=selected===5?'Mostra movimento →':names[selected+1]+' →'
+  const skip=!neural&&selected===2
+  step.textContent=(skip?'Rete esclusa':free&&selected===4?'Osserva il giunto':actions[selected])+' →'
   step.disabled=selected===5&&!after
-  const info=[
-   ['Che cosa misura il robot?', 'L’encoder del giunto rileva l’angolo. La velocità indica quanto rapidamente cambia. L’IMU misura il moto del busto. Il robot riunisce queste informazioni in LowState.',
-    'q = '+fmt(q)+' rad   ·   dq = '+fmt(dq)+' rad/s   ·   giroscopio XYZ = ['+f.obs.slice(0,3).map(v=>fmt(v)).join(', ')+'] rad/s'],
-   ['Robot → controller · rt/lowstate', 'OnLowState conserva il messaggio. ReadState cerca il giunto per nome nella mappa JOINT_TO_IDL e legge lo slot '+slot+'. Lo inserisce alla posizione '+j+' nell’ordine usato dalla policy.',
-    'motor_state['+slot+'].q = '+fmt(q)+' rad   ·   motor_state['+slot+'].dq = '+fmt(dq)+' rad/s   ·   imu_state → quaternion, gyroscope'],
-   ['Controller · come si preparano gli 83 ingressi?', 'Sul PC o sulla Jetson, BuildObs combina giroscopio (3), gravità nel corpo (3), velocità richiesta (3), fase (2), scarti dalla posa di riferimento (24), velocità articolari (24) e azioni precedenti (24). La velocità richiesta è un ingresso separato dalle misure.',
-    'Avanti → obs[6] = '+fmt(f.obs[6])+' m/s   ·   obs['+(11+j)+'] = '+fmt(q)+' − ('+fmt(data.home[j])+') ≈ '+fmt(f.obs[11+j])+' rad   ·   obs['+(35+j)+'] = '+fmt(dq)+' rad/s   ·   obs['+(59+j)+'] = '+fmt(f.obs[59+j])],
-   neural?['Come decide la policy?', 'La policy '+(data.mode==='student'?'studente':'PPO')+' combina tutti gli ingressi con i pesi appresi. Ogni 20 ms restituisce 24 numeri senza unità, uno per giunto. Seguiamo quello alla posizione '+j+'. I nodi in figura sono schematici.',
-    '83 ingressi  →  24 azioni   ·   a['+j+'] = '+fmt(f.action[j],5)+'   ·   scala = '+fmt(data.scale[j],5)+' rad']:
-    ['Rete esclusa',free?'I motori sono spenti. Il corpo evolve per effetto della fisica.':'Il regolatore mantiene la posa di riferimento senza consultare la policy.','Nessuna inferenza in questa modalità'],
-   free?['Nessun bersaglio attivo','Il comando di coppia è azzerato.','Motori spenti']:
-    ['Controller → robot · rt/lowcmd',neural?'L’equivalente del campo q di LowCmd è la posa di riferimento più l’azione moltiplicata per la scala. '+(lag<0?'La coda del ritardo contiene ancora zeri.':'L’azione usata proviene da t = '+fmt(data.frames[lag].t,2)+' s, con '+config.delay*20+' ms di ritardo.'):'Con la sola regolazione PD il bersaglio resta la posa di riferimento.',
-     'motor_cmd['+slot+'].q = '+fmt(data.home[j])+' + ('+fmt(a)+') × '+fmt(data.scale[j])+' ≈ '+fmt(target)+' rad   ·   dq = 0   ·   kp = '+fmt(kp,2)+'   ·   kd = '+fmt(kd,2)+'   ·   tau = 0'],
-   ['Come reagisce il giunto?',free?'Con coppia nulla il corpo può ancora muoversi per inerzia, gravità e contatti.':'Ogni 5 ms il regolatore PD corregge l’errore di posizione e frena il movimento. MuJoCo applica i limiti del motore e risolve i contatti. Dopo quattro passi fisici ricominciamo a leggere i sensori.',
-    (free?'':('PD ≈ '+fmt(kp,2)+' × ('+fmt(target)+' − '+fmt(q)+') − '+fmt(kd,2)+' × ('+fmt(dq)+') ≈ '+fmt(kp*(target-q)-kd*dq,2)+' N·m   ·   '))+'Coppia applicata '+value[5]]
-  ][selected]
-  root('h3').textContent=selected===3&&data.mode==='expert'?'Controller → policy.onnx · '+host.value:info[0]
-  root('.flowInfo p').textContent=info[1]
-  root('pre').textContent=info[2]
+  root('.flowBack').disabled=selected===0
+  const [title,text,example,detail,math]=explainStep(selected,data,config,i,j,slot)
+  root('.flowInfo h3').textContent=title
+  root('.flowInfo p').textContent=text
+  root('.flowExample').textContent=example
+  root('.flowMath p').textContent=detail
+  root('.flowMath pre').textContent=math
  }
- function select(k){stop();pause();selected=k;update(index,j,false)}
+ const math=root('.flowMath')
+ math.ontoggle=()=>{if(math.open)select(selected)}
+ root('.flowBack').onclick=()=>select(selected-1)
+ function select(k){
+  if(k!==selected)math.open=false
+  stop();pause();selected=k;update(index,j,false)
+ }
  nodes.forEach((node,k)=>node.onclick=()=>select(k))
  function move(){
   stop()
   pause()
+  math.open=false
   cycle.advance(index,j,()=>{selected=0;seek(index+1)})
  }
  step.onclick=()=>selected===5?move():select(selected+1)

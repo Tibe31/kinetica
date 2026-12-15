@@ -86,3 +86,17 @@
  .guided .cycleHud{font-size:10px;padding:4px;bottom:4px}
  .guided #tools{display:none}
 }
+
+.flowExample{display:block;color:var(--green);font:14px/1.6 var(--mono);margin:10px 0}
+#flow .flowMath{border-top:1px solid #354450;padding-top:10px;margin-bottom:8px}
+#flow .flowMath summary{color:#98dff9;cursor:pointer;font-size:14px}
+#flow .flowMath p{color:#bfced9;font-size:14px}
+.flowInfo .row{flex-wrap:wrap;gap:8px}
+.flowBack{color:#b4bdc4;font-size:14px;min-height:32px}
+.flowBack:disabled{visibility:hidden}
+.flowInfo pre{overflow-wrap:anywhere}
+@media(max-width:560px){
+ .flowExample{font-size:12px}
+ .flowInfo .row button{font-size:12px}
+ .flowNodes small{overflow-wrap:anywhere}
+}

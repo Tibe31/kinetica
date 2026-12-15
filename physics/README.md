@@ -2,7 +2,7 @@
 
 ## Avvio locale
 
-Su questo PC fai doppio clic su Avvia-Kinetica.cmd nella cartella del progetto. Il server ascolta su http://127.0.0.1:8765/#mujoco. Chiudi la finestra del server per fermarlo. Tutti i calcoli avvengono sulla CPU. L’accesso alla rete serve per installare le dipendenze, aprire gli esercizi GitHub e leggere eventuali file di Drive non disponibili offline.
+Su questo PC fai doppio clic su Avvia-Kinetica.cmd nella cartella del progetto. Il server ascolta su http://127.0.0.1:8765/#mujoco. Chiudi la finestra del server per fermarlo. Tutti i calcoli avvengono sulla CPU. L’accesso alla rete serve per installare le dipendenze, aprire gli esercizi GitHub.
 
 Per un altro computer usa PowerShell dalla radice con Node 24, uv e accesso alla tua copia della policy.
 
@@ -18,15 +18,9 @@ Copy-Item -LiteralPath 'C:\percorso\unitree-r1-experiments\unitree_rl_mjlab\poli
 
 Sostituisci il percorso della copia locale. La policy provata ha SHA-256 0190B03DB428C4533AA16413A763334ED508B5C7C6781EC801E17B6F97D9F4B4. Usa solo il modello fidato. Il codice di training dipende dalla struttura del suo grafo ONNX.
 
-La wiki è facoltativa. Per indicizzare di nuovo le note esegui il comando seguente nella cartella del progetto. Il server rilegge l’indice a ogni richiesta. Aggiorna la scheda per ricaricare la lista nella pagina.
+Le schede tecniche sono integrate nella guida statica. La directory .local è esclusa da Git e contiene la policy e lo studente salvato. Il server serve la build, calcola gli episodi e permette di ispezionare i pesi. Non esporre la porta a Internet. Per condividere la guida statica usa dist o Kinetica.html. I collegamenti agli esercizi richiedono accesso alla repo privata.
 
-```powershell
-Get-ChildItem -LiteralPath 'G:\My Drive\second-brain\wiki\physical-ai' -Filter '*.md' -File -Recurse | Select-Object -ExpandProperty FullName | ConvertTo-Json -AsArray | Set-Content -Encoding utf8 .local/notes.json
-```
-
-La directory .local è esclusa da Git. Contiene l’indice dei percorsi, la policy e lo studente salvato. Il server serve i file della build, calcola gli episodi e legge le sole note indicizzate su richiesta dalla propria origine. Il testo Markdown è mostrato come testo semplice. Non esporre la porta a Internet. Per condividere la guida statica usa solo dist o Kinetica.html. Il laboratorio fisico e la wiki richiedono il processo locale. I collegamenti agli esercizi richiedono accesso alla repo privata.
-
-## Esperimenti riproducibili
+## Esperimenti/ riproducibili
 
 1. Motori spenti, gravità a zero. Il corpo resta nella posa iniziale. Ripeti a 9,81 m/s². Il corpo cade.
 2. Solo PD. Le articolazioni resistono, ma il riferimento fisso non corregge la perdita di equilibrio nel test base.

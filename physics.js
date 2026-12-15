@@ -1,10 +1,13 @@
+import {outcome} from './predictions.js'
+import {comparison} from './comparison.js'
+import './experiments.css'
 import {cycleView} from './cycle-view.js'
 import {controlFlow} from './control-flow.js'
 import * as T from 'three'
 import './physics.css'
 import './joint-traces.css'
 import {jointTraces} from './joint-traces.js'
-import {guide} from './path.js'
+import {connectPhysics,go} from './path.js'
 const $=s=>document.querySelector(s)
 const fmt=(x,n=2)=>Number(x).toFixed(n)
 const base='http://127.0.0.1:8765'
@@ -23,13 +26,32 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   const marker=new T.Mesh(new T.RingGeometry(.65,1,40),new T.MeshBasicMaterial({color,side:T.DoubleSide,depthTest:false}))
   marker.renderOrder=10;marker.visible=false;scene.add(marker);return marker
  })
- let data,active=false,playing=false,stamp=0,idx=0,token=0,previous,updateTraces,episode,updateFlow
+ let data,active=false,playing=false,stamp=0,idx=0,token=0,updateComparison,updateTraces,episode,updateFlow
+ const compare=comparison(modes,settings)
  const height=ground.position.z
  panel.innerHTML='<div class="row"><button id="leaveLab" data-page="home">← Home</button><small>MUJOCO · REPLAY 50 HZ</small></div>'+
  '<select aria-label="Controllore" id="actor">'+Object.entries(modes).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select>'+
  '<div class="knobs">'+fields+'</div><div class="actions"><button id="solve" hidden class="primary">Simula nuovi parametri</button><button class="outline" id="fit">Addestra studente</button></div><small id="pending" hidden>Il replay mostra ancora la prova precedente.</small>'+
- '<details><summary>Come impara lo studente</summary><p>Il maestro mostra cosa chiedere ai 24 giunti. Lo studente conserva la parte della rete che interpreta i sensori e impara a riprodurre le 24 risposte. Ogni dimostrazione aggiunge 200 esempi. Ogni nuovo training sostituisce lo studente precedente.</p><button id="explainFit">Guarda un esempio sul ginocchio ↓</button><p>Inizia con una dimostrazione e lascia λ a 0,001. Poi ripeti con tre. Aumentando λ chiedi al programma di preferire pesi più piccoli, anche se la copia diventa meno precisa.</p><label>Dimostrazioni da 4 s <select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Regolarizzazione λ <select id="reg"><option>0.001</option><option>0.1</option><option>1</option><option>10</option></select></label></details>'+
- '<div id="state" role="status"></div><div id="transport" hidden><div id="measures"></div><small>REPLAY · 6 S</small><div class="row"><button id="playback">Pausa</button><input id="scrub" aria-label="Tempo MuJoCo" type="range" min="0" max="299" value="0"><output id="seconds"></output><button id="slow">1×</button></div><div class="cycleLinks"><button id="freeze">Ferma e segui in 3D</button><button id="follow">Grafici e dati ↓</button></div></div>'
+ '<details><summary>Come impara lo studente</summary><p>Il maestro mostra cosa chiedere ai 24 giunti. Lo studente conserva la parte della rete che interpreta i sensori e impara a riprodurre le 24 risposte. Ogni dimostrazione aggiunge 200 esempi. Ogni nuovo training sostituisce lo studente precedente.</p><button id="explainFit">Tappa 5 · Esempio sul ginocchio →</button><p>Inizia con una dimostrazione e lascia λ a 0,001. Poi ripeti con tre. Aumentando λ chiedi al programma di preferire pesi più piccoli, anche se la copia diventa meno precisa.</p><label>Dimostrazioni da 4 s <select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Regolarizzazione λ <select id="reg"><option>0.001</option><option>0.1</option><option>1</option><option>10</option></select></label></details>'+
+ '<div id="state" role="status"></div><div id="transport" hidden><div id="measures"></div><small>REPLAY · 6 S</small><div id="barSlot"><div class="row" id="replayBar"><button id="playback">Pausa</button><input id="scrub" aria-label="Tempo MuJoCo" type="range" min="0" max="299" value="0"><output id="seconds"></output><button id="slow" aria-label="Cambia velocità del replay">1×</button><button id="toRobot" aria-label="Torna al robot">↑</button></div></div><div class="cycleLinks"><button id="freeze">Ferma e segui in 3D</button><button id="follow">Grafici e dati ↓</button><button id="compareJump">Confronta ↓</button></div><div id="predictionResult" hidden></div></div>'
+ const slot=$('#barSlot'),bar=$('#replayBar')
+ function dock(){
+  bar.classList.toggle('docked',active&&!trace.hidden&&!hero.classList.contains('guided')&&slot.getBoundingClientRect().top<=0)
+ }
+ window.addEventListener('scroll',dock,{passive:true})
+ window.addEventListener('resize',dock)
+ new ResizeObserver(dock).observe(slot)
+ $('#toRobot').onclick=()=>hero.scrollIntoView()
+ $('#compareJump').onclick=()=>{
+  $('#comparison').open=true
+  $('#comparison').scrollIntoView({block:'start'})
+ }
+ function seek(i){
+  updateFlow.stop()
+  idx=i
+  play(false)
+  draw(i)
+ }
  function syncSolve(){
   const changed=episode&&($('#actor').value!==data.mode||settings.some(([id])=>+$('#'+id).value!==episode[id]))
   $('#solve').disabled=$('#fit').disabled||!!episode&&!changed
@@ -50,9 +72,9 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   $('#playback').textContent=on?'Pausa':idx===299?'Rivedi':idx===0?'Riproduci':'Riprendi'
  }
  $('#slow').onclick=()=>{factor=factor===1?.25:1;$('#slow').textContent=factor+'×';play(playing)}
- $('#playback').onclick=()=>{if(idx===299)draw(0);play(!playing)}
- $('#scrub').oninput=e=>{draw(+e.target.value);play(false)}
- $('#follow').onclick=()=>trace.scrollIntoView({behavior:'smooth',block:'start'})
+ $('#playback').onclick=()=>{updateFlow.stop();if(idx===299)draw(0);play(!playing)}
+ $('#scrub').oninput=e=>seek(+e.target.value)
+ $('#follow').onclick=()=>$('#jointOverview').scrollIntoView({behavior:'smooth',block:'start'})
  function draw(i){
   idx=i
   const f=data.frames[i], [x,y,z,w,a,b,c]=f.root
@@ -70,21 +92,21 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   $('#scrub').value=i;$('#seconds').textContent=fmt(f.t)+' s'
   $('#cursor').setAttribute('x1',i);$('#cursor').setAttribute('x2',i)
   updateTraces(i)
+  updateComparison(i)
   const joint=$('#motor').value
   updateFlow(i,joint==='all'?data.names.indexOf('left_knee_joint'):+joint,playing)
   if($('#vector').open)$('#values').textContent=Object.entries({'Giroscopio':[0,3],'Gravità':[3,6],'Comando':[6,9],'Fase':[9,11],'q − q₀':[11,35],'dq':[35,59],'Ultima azione':[59,83]}).map(([l,[a,b]])=>l+' ['+a+'…'+(b-1)+']\n'+f.obs.slice(a,b).map(n=>fmt(n,3)).join('  ')).join('\n\n')
   $('#liveV').textContent='vx '+fmt(f.vx)+' m/s · comando '+fmt(f.obs[6])+' m/s'
   update()
  }
- function diagnostics(config){
+ function diagnostics(config,updateEpisode){
   const f=data.frames, tail=f.at(-1),report=data.report
   const desc=modes[data.mode]+' · '+config.speed+' m/s · '+fmt(tail.root[0])+' m · '+(f.some(t=>t.root[2]<.4)?'caduta':'bacino ≥ 40 cm')
   trace.hidden=false
-  trace.innerHTML='<div id="jointOverview"></div>'+
+  trace.innerHTML='<details id="comparison"><summary>Confronta due prove</summary><div id="compareContent"></div></details><div id="jointOverview"></div>'+
    '<p>Campionamento ogni 20 ms. Passo fisico di 5 ms. Ritardo impostato '+config.delay*20+' ms. Parametri del replay · g '+config.gravity+' m/s² · μ '+config.friction+' · spinta laterale '+config.push+' N per 100 ms.</p>'+
    '<div class="row"><small>VELOCITÀ · 6 S</small><output id="liveV"></output></div><div id="chart">'+graph(f)+'</div><p>Verde · richiesta longitudinale nel corpo. Azzurro · velocità lungo X nel mondo. Se il robot ruota, gli assi divergono. Tocca il grafico per fermarti su un campione.</p>'+
    '<details id="vector"><summary>Esamina gli 83 valori al tempo selezionato</summary><pre id="values"></pre></details>'+
-   (previous?'<p>Prova precedente · '+previous+'</p>':'')+
    (report?'<details open><summary>Ultimo training · '+report.samples+' campioni</summary><p>Quanto è simile la copia? Su una prova separata a 0,45 m/s lo studente riceve le stesse osservazioni del maestro. Confrontiamo le 24 risposte, eleviamo le differenze al quadrato e facciamo la media. Più il risultato è vicino a zero, più le risposte si somigliano.</p><p>Rispondendo sempre zero, l’errore sarebbe '+report.before.toExponential(3)+', dopo il training '+report.after.toExponential(3)+'. Sugli esempi usati per imparare è '+report.train.toExponential(3)+'. λ = '+report.reg+'. Ora seleziona lo studente e verifica se riesce a camminare da solo. Guarda quanto avanza e se cade.</p></details>':'')
   trace.insertAdjacentHTML('beforeend','<p>Azzurro e arancio indicano gli appoggi sinistro e destro. Il cerchio verde mostra la proiezione del centro di massa. La camera segue il bacino. Il modello fisico ha 24 giunti attivi e testa fissa.</p><button class="outline" id="downloadLog">Salva episodio JSON ↓</button>')
   $('#downloadLog').onclick=()=>{
@@ -94,14 +116,20 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
    file.download='kinetica-'+data.mode+'-'+Date.now()+'.json'
    file.click();setTimeout(()=>URL.revokeObjectURL(file.href),2000)
   }
-  previous=desc
+  updateComparison=compare($('#compareContent'),data,config,seek)
+  $('#compareJump').textContent=$('.duo')?'Confronta A/B ↓':'Confronta ↓'
+  $('#predictionResult').hidden=true
+  if(!updateEpisode)outcome($('#predictionResult'),data,config,i=>{
+   seek(i)
+   hero.scrollIntoView({block:'start'})
+  })
   $('#state').textContent=desc
-  updateTraces=jointTraces($('#jointOverview'),data,i=>{updateFlow.stop();play(false);draw(i)},()=>{updateFlow.stop();draw(idx)})
+  updateTraces=jointTraces($('#jointOverview'),data,seek,()=>{updateFlow.stop();draw(idx)})
   const cycle=cycleView($('#flow'),data,{root,ground,joints,markers,height,update},draw)
-  updateFlow=controlFlow($('#flow'),data,config,i=>{play(false);draw(i)},()=>play(false),cycle)
+  updateFlow=controlFlow($('#flow'),data,config,seek,()=>play(false),cycle)
   $('#freeze').onclick=()=>updateFlow.start()
   $('#vector').ontoggle=()=>{if(active&&data)draw(idx)}
-  $('#chart').onclick=e=>{const box=$('#chart').getBoundingClientRect();draw(Math.max(0,Math.min(299,Math.floor((e.clientX-box.left)*300/box.width))));play(false)}
+  $('#chart').onclick=e=>{const box=$('#chart').getBoundingClientRect();seek(Math.max(0,Math.min(299,Math.floor((e.clientX-box.left)*300/box.width))))}
  }
  async function run(fit=false){
   updateFlow?.leave()
@@ -117,10 +145,11 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
    const result=await res.json()
    if(request!==token)return
    if(!res.ok){$('#state').textContent=result.error;return}
+   const updateEpisode=!!episode
    data=result;episode=config
    $('#actor').value=data.mode
    $('#transport').hidden=false
-   diagnostics(config);draw(0);play(true)
+   diagnostics(config,updateEpisode);draw(0);play(true);dock()
   }catch{
    if(request===token)$('#state').textContent='Motore locale non raggiungibile. Avvia Avvia-Kinetica.cmd e apri la guida sulla porta 8765.'
   }finally{if(request===token){$('#fit').disabled=false;syncSolve()}}
@@ -130,7 +159,7 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
  function close(){
   if(!active)return
   updateFlow?.leave()
-  token++;active=false;play(false);neutral();hideInfo()
+  token++;active=false;dock();play(false);neutral();hideInfo()
   episode=null
   markers.forEach(m=>m.visible=false)
   panel.hidden=trace.hidden=$('#transport').hidden=true
@@ -138,10 +167,19 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   hero.classList.remove('physical')
   $('#pins').hidden=false
   $('#solve').disabled=$('#fit').disabled=false
-  if(location.hash==='#mujoco')history.replaceState(null,'',location.pathname)
+  if(/^#(mujoco|prova-[1-7](?:-si|-no)?)$/.test(location.hash)){
+   history.replaceState(null,'','#home')
+   $('#courses').hidden=false
+   document.title='Unitree R1 EDU · Kinetica'
+   document.querySelectorAll('nav button').forEach(button=>{
+    button.classList.toggle('active',button.dataset.page==='home')
+    if(button.dataset.page==='home')button.setAttribute('aria-current','page')
+    else button.removeAttribute('aria-current')
+   })
+  }
  }
  function open(mode='expert',params={}){
-  if(location.protocol==='file:'){location.href=base+'/#mujoco';return}
+  if(active)return
   exit();hideInfo();neutral();collapse();reset()
   pose.hidden=true;$('#tools').children[3].classList.remove('on')
   panel.hidden=false;active=true;hero.classList.add('physical')
@@ -150,9 +188,8 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   for(const [id,,,,,,defaultValue] of settings){const el=$('#'+id);el.value=params[id]??defaultValue;el.oninput()}
   hero.scrollIntoView({block:'start'});run()
  }
- $('#physicsBtn').onclick=()=>open()
- guide(open)
- if(location.hash==='#mujoco')queueMicrotask(()=>open())
+ $('#explainFit').onclick=()=>go('studente')
+ connectPhysics(open)
  return {close,frame(now){
   if(!playing)return
   const n=Math.max(0,Math.min(299,Math.floor((now-stamp)*factor/20)))
