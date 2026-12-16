@@ -1,3 +1,4 @@
+import {openJourney} from './journey.js'
 import {mountElbow} from './elbow.js'
 import {dds} from './dds.js'
 import {timing,gains} from './controller-timing.js'
@@ -50,6 +51,7 @@ export function overview(root,openModule){
  select(0)
  const pauseElbow=mountElbow(find('.elbowDemo'),()=>{stop();pauseClock()})
  const pauseClock=timing(find('.ctlDemo'),()=>{pauseElbow();stop()})
+ find('.jrLaunch').onclick=()=>{pauseElbow();pauseClock();stop();openJourney()}
  play.onclick=()=>{
   pauseElbow()
   pauseClock()

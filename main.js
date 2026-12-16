@@ -1,3 +1,4 @@
+import {prepareJourney} from './journey.js'
 import {overview} from './introduction.js'
 import {reader} from './reader.js'
 import {catalogue} from './chapters.js'
@@ -22,6 +23,7 @@ $('#tools').innerHTML=[['plus','Avvicina'],['minus','Allontana'],['rotate-ccw','
 $('#tools').lastElementChild.onclick=()=>document.fullscreenElement?document.exitFullscreen():$('#view').requestFullscreen()
 let edit
 const modelReady=robot((i,key)=>lesson(i,key)).then(fn=>{edit=fn;return fn.lessonModel}).catch(e=>{console.error(e);$('#status').textContent='3D non disponibile · verifica WebGL'})
+prepareJourney(modelReady)
 const meta=[
  ['Anatomia e hardware','Che cosa ruota quando pieghi il gomito?','#baff59'],
  ['Sensori e percezione','Come sa R1 dove si trova la mano?','#58dcff'],
@@ -194,7 +196,7 @@ document.addEventListener('click',e=>{
   $('#backSearch').onclick=()=>{page('search');const input=$('article input');input.value=query;input.oninput()}
  }
 })
-document.onkeydown=e=>{if(e.key==='/'&&!dialog.open){e.preventDefault();page('search')}}
+document.onkeydown=e=>{if(e.key==='/'&&!document.querySelector('dialog[open]')){e.preventDefault();page('search')}}
 
 
 import './studio.css'

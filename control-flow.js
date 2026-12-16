@@ -1,3 +1,4 @@
+import {openJourney} from './journey.js'
 import {explainStep,jointLabel} from './flow-lesson.js'
 import {model} from './flow-models.js'
 
@@ -24,7 +25,7 @@ export function controlFlow(el,data,config,seek,pause,cycle){
  const root=s=>el.querySelector(s)
  el.innerHTML=`
  <button class="leaveCycle">← Torna al replay</button>
- <div class="row"><small class="flowTitle"></small><div class="flowTools"><button class="tour">▷ Segui un ciclo</button><button class="flowPrev" aria-label="Campione precedente di 20 ms">← −20 ms</button><button class="flowNext">+20 ms →</button></div></div>
+ <div class="row"><small class="flowTitle"></small><div class="flowTools"><button class="jrLaunch">▷ Segui i dati in 3D</button><button class="tour">▷ Segui un ciclo</button><button class="flowPrev" aria-label="Campione precedente di 20 ms">← −20 ms</button><button class="flowNext">+20 ms →</button></div></div>
  <div class="deployment"><span>Schema · controller Python su</span><select aria-label="Computer del controller · schema"><option>PC esterno</option><option>Jetson a bordo</option></select><p></p></div>
  <div class="flowHosts"><strong>Robot R1</strong><strong>Messaggi DDS</strong><strong>Controller <small>PC esterno</small></strong></div>
  <div class="flowNodes">${names.map((name,k)=>`<button data-node="${k}" style="--tone:${colors[k]}"><span>0${k+1} · ${name}</span><i>${icons[k]}</i><b></b><small></small><u aria-hidden="true"></u></button>`).join('')}</div>
@@ -58,6 +59,7 @@ export function controlFlow(el,data,config,seek,pause,cycle){
  const bars=nodes[0].querySelectorAll('path')
  const lever=root('.lever')
  let index=0,j=3,selected=0,timer
+ root('.jrLaunch').onclick=()=>{stop();pause();openJourney(data,index,j,config.delay,host.selectedIndex===1)}
  const tour=root('.tour')
  function stop(){
   clearInterval(timer);timer=null

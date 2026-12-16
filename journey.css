@@ -1,0 +1,61 @@
+.journey[open]{margin:auto;padding:clamp(12px,2vw,30px);width:100%;height:100dvh;border:0;background:#090e13;display:flex;flex-direction:column;gap:14px;overflow:auto;--tone:#65dfff}
+.jrHeader,.jrSettings,.jrSettings label,.jrBottom{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.jrHeader{justify-content:space-between}
+.jrHeader h2{margin:5px 0 0;font-size:clamp(22px,2.4vw,36px);letter-spacing:-.04em}
+.jrSettings label{font-size:14px;color:#b6c3cb;gap:8px;flex-wrap:nowrap}
+.jrSettings label:last-child{flex:1}
+.journey select{font-size:14px;max-width:250px;padding:8px;border:1px solid #354450;background:#111b23;border-radius:8px;color:white}
+.journey input{min-width:80px;flex:1;accent-color:var(--tone)}
+.jrSettings output{font:14px var(--mono);color:#fff;white-space:nowrap}
+.jrMain{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,26vw,420px);gap:14px;flex:1;min-height:385px}
+.jrWorld,.jrCard{background:radial-gradient(ellipse at 40% 42%,#162736 0%,#0b141c 66%,#081016);border:1px solid #253a47;border-radius:18px;position:relative;overflow:hidden}
+.jrWorld canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.jrWorld canvas:active{cursor:grabbing}
+.jrPin{position:absolute;z-index:1;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font:clamp(11px,1vw,15px) var(--mono);background:#081118db;border:1px solid #305063;padding:4px 8px;border-radius:7px}
+.jrCard{padding:clamp(14px,1.6vw,24px);background:#11191f;overflow:auto;overflow-wrap:anywhere}
+.jrCard small,.jrCard summary,.jrData b{color:var(--tone)}
+.jrCard h3{margin:16px 0 10px;font-size:clamp(20px,1.7vw,27px);line-height:1.2}
+.jrCard p{font-size:16px;color:#ced7de;line-height:1.55}
+.jrData div{border-top:1px solid #2b3c46;padding:10px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:#afbfcb;font-size:14px}
+.jrData b{font:14px var(--mono)}
+.jrCard summary{margin-top:16px;cursor:pointer;font-size:14px}
+.jrSteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+.jrSteps button{padding:10px 4px;flex-direction:column;gap:3px;border:1px solid #293943;border-radius:9px;color:#bdcbd3;font-size:14px}
+.jrSteps small{color:inherit;font:11px var(--mono)}
+.jrSteps button:is(:hover,[aria-pressed=true]){color:var(--tone);border-color:currentColor;background:#13212a}
+.jrBottom button.primary{min-width:126px}
+button.jrLaunch{color:#69dcff;border:1px solid #30637c;background:#102631;border-radius:10px;padding:9px 14px;font-size:15px}
+button.jrLaunch:hover{border-color:currentColor}
+@media(max-width:940px){
+ .journey[open]{gap:9px}
+ .jrMain{display:contents}
+ .jrWorld{flex:none;height:clamp(225px,50vw,470px)}
+ .jrCard{order:5;overflow:visible}
+ .jrSteps{grid-template-columns:repeat(4,1fr)}
+ .jrSteps button{font-size:12px;padding:7px 1px}
+ .jrSteps small{display:none}
+ .jrSettings{gap:6px}
+ .jrSettings label{flex:1;min-width:0;display:grid;gap:3px;font-size:12px}
+ .jrSettings select{width:100%;max-width:none;min-width:0}
+ .jrSettings label:last-child{flex:0 0 100%;display:flex}
+ .jrBottom{gap:6px}
+ .jrBottom button.primary,.jrBottom button.outline{font-size:13px;padding:9px;min-width:auto}
+ .jrBottom input{min-width:42px}
+ .jrHeader small{font-size:10px}
+ .jrPin{font-size:10px;padding:2px 3px}
+ .jrHeader .jrClose{font-size:13px;padding:7px}
+}
+@media(max-width:480px){
+ .jrWorld{margin-inline:-6px}
+ .jrSteps button{font-size:11px}
+ .jrHeader{gap:4px}
+ .jrHeader h2{font-size:20px}
+ .jrHeader small{letter-spacing:0}
+}
+
+.jrPin:nth-last-child(3),.jrPin:last-child{font-size:clamp(10px,1vw,14px);background:#071019f5;pointer-events:none}
+.jrWorld{isolation:isolate}
+.jrHeader,.jrBottom,.jrSettings,.jrSteps{flex-shrink:0}
+.jrCard details p{font-size:14px}
+@media(max-width:940px){.jrMain .jrCard{flex-shrink:0}
+ .jrHeader{position:sticky;top:-12px;background:#090e13;padding-block:6px;z-index:3}}

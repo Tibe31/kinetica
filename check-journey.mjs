@@ -1,0 +1,61 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',args:['--enable-unsafe-swiftshader']})
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:850},reducedMotion:'reduce'})
+ const errors=[]
+ page.setDefaultTimeout(13000)
+ page.on('pageerror',e=>errors.push(e.message))
+ const steps=page.locator('.jrSteps button')
+ const card=page.locator('.jrCard')
+ const check=async()=>{
+  await page.waitForSelector('.jrWorld canvas')
+  assert.equal(await steps.count(),8)
+  for(const [i,s] of ['encoder','rt/lowstate','83','ONNX','action','rt/lowcmd','Coppia','20 ms'].entries()){
+   await steps.nth(i).click()
+   assert.ok((await card.innerText()).includes(s),s)
+   assert.doesNotMatch(await card.innerText(),/NaN|undefined/)
+  }
+  await page.selectOption('.jrJoint',{index:23})
+  await steps.nth(2).click()
+  assert.match(await card.innerText(),/obs\[34\]/)
+  await page.selectOption('.jrHost',{index:1})
+  assert.match(await page.innerText('.jrWorld'),/Jetson/)
+  await page.fill('.jrTime','0')
+  await page.click('.jrPlay')
+  await page.waitForFunction(()=>+document.querySelector('.jrTime').value>50)
+  await page.click('.jrPlay')
+  await page.fill('.jrTime','7900')
+  await page.click('.jrPlay')
+  await page.waitForFunction(()=>document.querySelector('.jrTime').value==='8000')
+  assert.match(await card.innerText(),/Spostamento/)
+  await page.fill('.jrFrame','10')
+  await page.click('.jrNext')
+  assert.equal(await page.inputValue('.jrFrame'),'11')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('.journey',{state:'detached'})
+ }
+ await page.goto(new URL('./Kinetica.html#introduzione',import.meta.url).href)
+ await page.click('#overview .jrLaunch')
+ await check()
+ for(const width of [320,390,768,1024]){
+  await page.setViewportSize({width,height:820})
+  await page.click('#overview .jrLaunch')
+  await page.waitForSelector('.jrWorld canvas')
+  assert.ok(await page.locator('.journey').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await page.click('.jrClose')
+  await page.waitForSelector('.journey',{state:'detached'})
+ }
+ console.log('Offline OK')
+ await page.setViewportSize({width:1366,height:850})
+ await page.goto('http://127.0.0.1:8765/#mujoco')
+ await page.fill('#scrub','125')
+ await page.click('#follow')
+ await page.click('#flow .jrLaunch')
+ await page.waitForSelector('.jrWorld canvas')
+ assert.equal(await page.inputValue('.jrFrame'),'125')
+ await check()
+ assert.equal(await page.inputValue('#scrub'),'125')
+ assert.deepEqual(errors,[])
+ console.log('MuJoCo OK')
+}finally{await browser.close()}
