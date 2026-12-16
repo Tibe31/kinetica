@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage({viewport:{width:1366,height:850},reducedMotion:'reduce'})
  const errors=[]
  page.setDefaultTimeout(13000)
- page.on('pageerror',e=>errors.push(e.message))
+ page.on('pageerror',e=>errors.push(e.stack))
  const steps=page.locator('.jrSteps button')
  const card=page.locator('.jrCard')
  const check=async()=>{
@@ -17,6 +17,10 @@ try{
    assert.doesNotMatch(await card.innerText(),/NaN|undefined/)
   }
   await page.selectOption('.jrJoint',{index:23})
+  for(const [i,label] of [[1,'motor_state[26].q'],[2,'26 → 23'],[4,'action[23]'],[5,'motor_cmd[26].q']]){
+   await steps.nth(i).click()
+   assert.ok((await card.innerText()).includes(label),label)
+  }
   await steps.nth(2).click()
   assert.match(await card.innerText(),/obs\[34\]/)
   await page.selectOption('.jrHost',{index:1})
@@ -37,6 +41,13 @@ try{
  }
  await page.goto(new URL('./Kinetica.html#introduzione',import.meta.url).href)
  await page.click('#overview .jrLaunch')
+ await steps.nth(1).click()
+ await page.selectOption('.jrJoint',{index:23})
+ assert.match(await card.innerText(),/−0,00889 rad/)
+ await steps.nth(5).click()
+ assert.match(await card.innerText(),/−0,01710 rad/)
+ await steps.nth(7).click()
+ assert.match(await card.innerText(),/−0,00997 rad/)
  await check()
  for(const width of [320,390,768,1024]){
   await page.setViewportSize({width,height:820})

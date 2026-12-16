@@ -100,7 +100,7 @@ export function journeyScene(host,model,names,selectJoint,neural){
  const outline=new T.LineSegments(new T.EdgesGeometry(shell.geometry),new T.LineBasicMaterial({color:blue}))
  packet.add(outline)
  const strips=[0,1,2].map(i=>box(packet,-.014,.033-i*.033,.036,.132-.023*i,.010,.008,blue,true))
- const routes=[blue,purple,lime].map(c=>line(decor,Array.from({length:41},()=>vec()),c))
+ const routes=[blue,purple,lime,lime].map(c=>line(decor,Array.from({length:41},()=>vec()),c))
  const sparks=Array.from({length:12},()=>dot(decor,purple,.014))
  const pins=['R1 · 24 giunti + IMU','Controller','Policy','', '', ''].map(t=>{
   const tag=document.createElement('span')
@@ -210,12 +210,13 @@ export function journeyScene(host,model,names,selectJoint,neural){
   const curves=[
    new T.CubicBezierCurve3(hub,vec(-.63,.65,.6),vec(-.15,.42,.3),boardIn),
    new T.CubicBezierCurve3(boardIn,vec(.06,.3,.2),vec(.08,-.24,.2),input),
-   new T.CubicBezierCurve3(neural?output:boardIn,vec(1.66,-.91,.3),vec(-.48,-.62,.65),hub)
+   new T.CubicBezierCurve3(boardIn,vec(-.02,-.40,.33),vec(-.64,-.51,.65),hub),
+   new T.CubicBezierCurve3(output,vec(1.86,-.15,.26),vec(1.77,.32,.21),vec(1.42,.37,.11))
   ]
   routes.forEach((route,i)=>{
-   route.visible=i!==1||neural
+   route.visible=neural||i===0||i===2
    route.geometry.setFromPoints(curves[i].getPoints(40));route.frustumCulled=false
-   route.material.opacity=k===[1,2,5][i]?.98:.23
+   route.material.opacity=k===[1,2,5,4][i]?.98:.23
   })
   board.rotation.set(-.37,.19+.11*Math.sin((k+t)*1.3),-.04)
   net.rotation.y=.14*Math.sin(k+t);net.updateMatrix()
@@ -234,7 +235,10 @@ export function journeyScene(host,model,names,selectJoint,neural){
     const pick=h=>layers[h][i%layers[h].length].position
     s.position.lerpVectors(pick(l),pick(l+1),u-l).applyMatrix4(net.matrix)
    }
-   if(k===4)s.position.copy(layers[4][i%5].position).applyMatrix4(net.matrix).lerp(output,f).add(vec(.135*Math.sin(f*Math.PI),0,.05))
+   if(k===4){
+    s.position.copy(layers[4][i%5].position).applyMatrix4(net.matrix)
+    s.position.lerp(curves[3].getPoint(f),clamp(f*4))
+   }
    s.material.color.setHex(k===4?lime:purple)
   })
   packet.visible=k===1||k===5
@@ -248,7 +252,7 @@ export function journeyScene(host,model,names,selectJoint,neural){
   label(3,packet.position.clone().add(vec(0,k===1?.18:-.17,0)),packet.visible?(k===1?'LowState → ':'← LowCmd ')+datum:'',returning?'#bdff50':'#72ddff')
   const movingAngle=mix(a.q[j],b.q[j],motion)
   label(4,vec(-1.03,-.87,0),k===7?movingAngle.toFixed(5).replace('.',',')+' rad':tagText,'#ffb25d')
-  const carrier=k===0||k===6?dots[j].pulse.position:k===2?curves[1].getPoint(t):vec(mix(.32,1.58,k===4?1:t),-.29,.2)
+  const carrier=k===0||k===6?dots[j].pulse.position:k===2?curves[1].getPoint(t):k===4?curves[3].getPoint(t):vec(mix(.32,1.58,t),-.29,.2)
   label(5,carrier.clone().add(vec(k===0||k===6?.35:0,k===0||k===6?.10:.135,0)),[0,2,3,4,6].includes(k)&&neural?datum:'',k===6?'#bdff50':k===0?'#ffbf6b':'#dfceff')
   renderer.render(scene,camera)
  }

@@ -1,5 +1,5 @@
 import {journeyScene} from './journey-scene.js'
-import {jointLabel} from './flow-lesson.js'
+import {jointLabel,slots} from './flow-lesson.js'
 import trace from './lesson-traces.json'
 import meta from './architecture.json'
 import './journey.css'
@@ -62,7 +62,7 @@ export async function openJourney(data=recorded,index=0,joint=3,delay=0,onboard=
  <details><summary>Come leggere la scena</summary>
  <p>Tocca un punto per scegliere un giunto oppure trascina R1 per ruotarlo. L’arancione identifica il giunto scelto. L’azzurro porta le misure al controller, il viola mostra l’elaborazione, il verde i comandi.</p>
  <p>La scena ingrandisce la scheda e la rete che il controller esegue. Anche con la Jetson a bordo le mostriamo separate per vedere il percorso. I punti indicano i 24 giunti della policy e l’unità inerziale (IMU). Il punto di raccolta, le connessioni e i neuroni sono schematici.</p>
- <p>Il replay locale scambia dati in memoria. I pacchetti illustrano l’esercizio DDS, senza simulare la durata della trasmissione. Le misure e i comandi provengono da MuJoCo. La posa intermedia tra due campioni distanti 20 ms è interpolata.</p></details>
+ <p>Il replay locale scambia dati in memoria. I pacchetti illustrano l’esercizio DDS. Il giro rallentato mostra una decisione, omettendo gli invii intermedi dello stesso bersaglio. La durata dell’animazione non misura il ritardo di rete. Le misure e i comandi provengono dalla prova locale. Nella versione del bridge descritta nelle prove sim2sim, il calcolo del PD alla ricezione di LowCmd è dedotto dal codice di LowCmdHandler. La posa intermedia tra due campioni distanti 20 ms è interpolata.</p></details>
  </div></div>
  <div class="jrSteps">${route.map((k,i)=>`<button><small>0${i+1}</small>${names[k]}</button>`).join('')}</div>
  <div class="jrBottom"><button class="primary jrPlay"></button><input type="range" class="jrTime" aria-label="Posizione nell’animazione" min="0" max="${route.length*1000}" step="1" value="0">
@@ -83,16 +83,16 @@ export async function openJourney(data=recorded,index=0,joint=3,delay=0,onboard=
   const q=a.q[j],dq=a.dq?.[j]??a.obs[j+35],goal=a.target[j],home=data.home[j]
   const source=data.frames[index-delay]
   const action=neural&&source?source.action[j]:0
-  const jointName=data.names[j]
+  const slot=slots[data.names[j]]
   const cmd=a.obs?.[6]??.45
   return [
    ['Dove nasce la misura?', 'Gli encoder misurano gli angoli dei giunti. L’IMU rileva il moto del busto. Tocca un giunto per seguirlo in arancione mentre le misure confluiscono nello stato del robot.',[['Angolo q',fmt(q)+' rad'],['Velocità dq',fmt(dq)+' rad/s']]],
-   ['Le misure viaggiano insieme', 'Il bridge raccoglie i valori in un messaggio LowState e lo pubblica sul topic DDS rt/lowstate. Nel controller la funzione OnLowState salva il messaggio ricevuto.',[['Topic','rt/lowstate'],['Giunto',jointName],['Angolo misurato',fmt(q)+' rad']]],
-   ['Il controller legge lo stato',neural?'ReadState legge l’ultimo messaggio. BuildObs sottrae la posa di riferimento e aggiunge comando, fase, misure inerziali e azioni precedenti. Il risultato è un vettore di 83 numeri.':'Il controllo a posa fissa usa gli angoli di riposo. In questa modalità la rete è esclusa.',neural?[['Richiesta in avanti',fmt(cmd,2)+' m/s'],['q − riferimento',fmt(q)+' − ('+fmt(home)+')'],['obs['+(11+j)+']',fmt(q-home)+' rad']]:[['Posa fissa',fmt(home)+' rad']]],
+   ['Le misure viaggiano insieme', 'Nell’esercizio DDS il bridge pubblica LowState sul topic rt/lowstate. OnLowState salva il messaggio. Kinetica illustra lo scambio con misure lette in memoria.',[['Topic','rt/lowstate'],['motor_state['+slot+'].q',fmt(q,5)+' rad'],['motor_state['+slot+'].dq',fmt(dq,5)+' rad/s']]],
+   ['Il controller legge lo stato',neural?'Ogni 5 ms ReadState riordina le misure per nome. Ogni quarto giro BuildObs unisce angoli relativi, velocità, dati inerziali, comando, fase e azioni precedenti in 83 valori.':'Il controllo a posa fissa usa gli angoli di riposo. In questa modalità la rete è esclusa.',neural?[['Casella DDS → indice policy',slot+' → '+j],['Richiesta in avanti',fmt(cmd,2)+' m/s'],['q − riferimento',fmt(q)+' − ('+fmt(home)+')'],['obs['+(11+j)+']',fmt(a.obs?.[11+j]??q-home,5)+' rad']]:[['Posa fissa',fmt(home)+' rad']]],
    ['La rete gira nel controller',expert?'Il controller passa gli 83 ingressi al modello ONNX. Ogni strato combina i valori ricevuti utilizzando i pesi appresi. I punti luminosi rappresentano il passaggio fra strati.':'Lo studente riutilizza le prime trasformazioni del maestro. I pesi appresi dalle dimostrazioni convertono i segnali in 24 azioni.',[['Ingresso','83 valori'],['Strati interni',expert?'512 → 256 → 128':'Rappresentazione del maestro'],['Uscita','24 azioni']]],
-   ['Un numero per ogni giunto','La rete propone 24 correzioni. Per ottenere un angolo il controller moltiplica ciascuna azione per la sua scala e aggiunge la posa di riferimento.'+(delay?' In questa prova la proposta resta in coda per '+delay*20+' ms.':''),[['action['+j+']',fmt(a.action[j])],['Scala',fmt(data.scale[j])+' rad'],['Angolo proposto',fmt(home+data.scale[j]*a.action[j])+' rad']]],
-   ['Il comando torna al robot', 'SetMotor prepara il messaggio LowCmd. Il controller lo pubblica sul topic DDS rt/lowcmd. Il campo q ora indica l’angolo desiderato.'+(delay&&neural?(source?' Qui si applica la proposta di '+delay*20+' ms prima.':' La coda non ha ancora restituito una proposta.'):''),[['Topic','rt/lowcmd'],...(neural?[['Azione usata',fmt(action)]]:[]),['Bersaglio q*',fmt(goal)+' rad'],['kp · kd',data.kp[j]+' · '+data.kd[j]]]],
-   ['I motori correggono il movimento','Il comando si distribuisce ai giunti. In MuJoCo il PD ricalcola la coppia ogni 5 ms usando l’angolo e la velocità del momento. Nei 20 ms della decisione il bersaglio resta fisso.',[['Errore q* − q',fmt(goal-q)+' rad'],['P · D',fmt(data.kp[j]*(goal-q),2)+' · '+fmt(-data.kd[j]*dq,2)+' N·m'],['Coppia iniziale applicata',fmt(a.torque[j],2)+' N·m']]],
+   ['Un numero per ogni giunto','La rete restituisce al controller 24 correzioni senza unità. Il controller conserva questa uscita per la prossima osservazione. Il bersaglio si ottiene con posa di riferimento + azione usata × scala.'+(delay?' In questa prova la proposta resta in coda per '+delay*20+' ms.':''),[['action['+j+']',fmt(a.action[j],5)],['Scala',fmt(data.scale[j])+' rad'],['Angolo proposto',fmt(home+data.scale[j]*a.action[j])+' rad']]],
+   ['Il comando torna al robot', 'SetMotor scrive angoli e guadagni in LowCmd. A ogni giro di Step, pub.Write invia il messaggio sul topic rt/lowcmd. Ora q è un obiettivo.'+(delay&&neural?(source?' Qui si applica la proposta di '+delay*20+' ms prima.':' La coda non ha ancora restituito una proposta.'):''),[['Topic','rt/lowcmd'],...(neural?[['Azione usata',fmt(action)]]:[]),['motor_cmd['+slot+'].q',fmt(goal,5)+' rad'],['kp · kd',data.kp[j]+' · '+data.kd[j]]]],
+   ['I motori correggono il movimento','Il PD usa la posizione e la velocità locali. In Kinetica ricalcola la coppia ogni 5 ms. Nel bridge Python dell’esercizio il calcolo avviene alla ricezione di LowCmd.',[['Errore q* − q',fmt(goal-q)+' rad'],['P · D',fmt(data.kp[j]*(goal-q),2)+' · '+fmt(-data.kd[j]*dq,2)+' N·m'],['Coppia iniziale applicata',fmt(a.torque[j],2)+' N·m']]],
    ['Che cosa è cambiato?',free?'I motori sono spenti. Gravità e contatti continuano a modificare la posa.':'La sagoma arancione conserva la posa iniziale. Dopo quattro passi fisici osserva di quanto è cambiato l’angolo. Questa nuova misura alimenta il ciclo successivo.',[['Prima',fmt(q,5)+' rad'],['Dopo 20 ms',fmt(b.q[j],5)+' rad'],['Spostamento',fmt((b.q[j]-q)*180/Math.PI,3)+'°']]]
   ][k]
  }
@@ -127,7 +127,8 @@ export async function openJourney(data=recorded,index=0,joint=3,delay=0,onboard=
  function move(to){pause();position=to;stage=-1;paint()}
  function animate(now){
   if(!dlg.open||document.hidden){pause();paint();return}
-  position=Math.min(limit,position+Math.min(now-stamp,120)/4800)
+  // A frame timestamp can precede the click handler that scheduled it.
+  position=Math.min(limit,position+Math.max(0,Math.min(now-stamp,120))/4800)
   stamp=now
   if(position===limit)pause()
   paint()

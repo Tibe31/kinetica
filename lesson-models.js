@@ -1,5 +1,5 @@
 import data from './lesson-traces.json'
-import {jointLabel} from './flow-lesson.js'
+import {jointLabel,slots as byName} from './flow-lesson.js'
 
 const rad=Math.PI/180
 const round=(x,n=2)=>x.toFixed(n).replace('.',',')
@@ -7,7 +7,7 @@ const angle=q=>round(q/rad,1)+'°'
 const curve=x=>(1-Math.cos(Math.PI*x))/2
 const arm=q=>({angles:{left_elbow:q},joint:'left_elbow'})
 const names=data.names.map(n=>n.replace(/_joint$/,''))
-const slots=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,22,23,24,25,26]
+const slots=data.names.map(name=>byName[name])
 const series=fn=>Array.from({length:101},(_,k)=>fn(k,k*.02))
 
 export const experiments=[

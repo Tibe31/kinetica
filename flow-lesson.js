@@ -1,3 +1,10 @@
+// JOINT_TO_IDL in r1_velocity_policy_controller.py, keyed by joint name.
+export const slots={waist_roll_joint:12,waist_yaw_joint:13}
+for(const [side,leg,arm] of [['left',0,15],['right',6,22]]){
+ for(const [offset,parts] of [[leg,['hip_pitch','hip_roll','hip_yaw','knee','ankle_pitch','ankle_roll']],[arm,['shoulder_pitch','shoulder_roll','shoulder_yaw','elbow','wrist_roll']]]){
+  parts.forEach((name,k)=>slots[side+'_'+name+'_joint']=offset+k)
+ }
+}
 const n=(x,d=3)=>Number(x.toFixed(d)).toFixed(d).replace('.',',')
 const angle=x=>n(x*180/Math.PI,2)+'°'
 const joints={hip:'Anca',knee:'Ginocchio',ankle:'Caviglia',shoulder:'Spalla',elbow:'Gomito',wrist:'Polso',waist:'Busto'}
@@ -59,7 +66,7 @@ export function explainStep(step,data,config,i,j,slot){
   const timing=!neural?'Il bersaglio è sempre la posa di riferimento.':!source?'Le prime proposte sono ancora in attesa. Il controller usa una variazione pari a zero.':config.delay?'Con '+config.delay*20+' ms di ritardo usa la proposta di '+n(source.t,2)+' s invece di quella appena calcolata.':'Il controller somma la variazione proposta dalla rete all’angolo di riferimento.'
   return [
    'Quale angolo chiede il controller?',
-   timing+' Nel controller Python il percorso si inverte. Il programma scrive il bersaglio in un messaggio LowCmd e lo pubblica sul topic DDS rt/lowcmd, il canale dei comandi. Il bridge legge il comando e lo confronta con la posizione corrente. Lo stesso campo q che in LowState descriveva una misura ora esprime un obiettivo.',
+   timing+' Nel controller Python il percorso si inverte. Il programma scrive il bersaglio in un messaggio LowCmd e lo pubblica sul topic DDS rt/lowcmd, il canale dei comandi. Alla ricezione, il bridge usa anche le misure locali per calcolare la coppia. Lo stesso campo q che in LowState descriveva una misura ora esprime un obiettivo.',
    'Angolo misurato '+angle(q)+' → angolo richiesto '+angle(target),
    'Sul canale rt/lowcmd il programma scrive il bersaglio nella stessa posizione in cui aveva letto la misura in LowState. Qui q indica l’angolo desiderato. La velocità richiesta è zero. I parametri kp e kd stabiliscono quanto correggere l’errore e quanto frenare il movimento.',
    'motor_cmd['+slot+'].q = '+n(home,5)+' + ('+n(applied,5)+') × '+n(scale,5)+' ≈ '+n(target,5)+' rad\ndq = 0 rad/s   ·   kp = '+n(data.kp[j],2)+'   ·   kd = '+n(data.kd[j],2)+'   ·   tau = 0 N·m'
@@ -70,7 +77,7 @@ export function explainStep(step,data,config,i,j,slot){
    'Quanto si è mosso davvero?',
    free?'Un motore spento non blocca il giunto. Il corpo può continuare a muoversi per inerzia, per la gravità o per il contatto con il terreno.':'Il replay mostra un fotogramma ogni 20 ms. In questo intervallo il regolatore PD ricalcola quattro volte la coppia, a 0, 5, 10 e 15 ms. Il bersaglio resta fisso, ma il giunto si muove. Ogni 5 ms il PD usa il nuovo angolo e la nuova velocità per correggere la spinta. Il corpo ha inerzia e i piedi spingono sul terreno. Per sapere dove è arrivato il giunto, il controller deve leggere di nuovo i sensori.',
    response,
-   free?'Il simulatore continua a calcolare il movimento anche quando la coppia del motore è nulla.':'Ogni 5 ms il regolatore PD calcola una coppia, cioè una spinta che fa ruotare il giunto. Il termine P corregge la posizione, il termine D frena la rotazione. MuJoCo applica i limiti del motore. Dopo quattro passi fisici otteniamo la prossima misura del replay.',
+   free?'Il simulatore continua a calcolare il movimento anche quando la coppia del motore è nulla.':'Nel motore locale di Kinetica, ogni 5 ms il regolatore PD calcola una coppia, cioè una spinta che fa ruotare il giunto. Il termine P corregge la posizione, il termine D frena la rotazione. MuJoCo applica i limiti del motore. Dopo quattro passi fisici otteniamo la prossima misura del replay.',
    (free?'':'P = kp × (bersaglio − angolo) ≈ '+n(data.kp[j]*(target-q),2)+' N·m\nD = −kd × velocità ≈ '+n(-data.kd[j]*dq,2)+' N·m\n')+'Coppia iniziale applicata = '+n(f.torque[j],2)+' N·m'
   ]
  }

@@ -1,5 +1,5 @@
 import {openJourney} from './journey.js'
-import {explainStep,jointLabel} from './flow-lesson.js'
+import {explainStep,jointLabel,slots} from './flow-lesson.js'
 import {model} from './flow-models.js'
 
 import './control-flow.css'
@@ -9,13 +9,6 @@ const packet=glyph([0,1,2].map(i=>`<g transform="translate(0 ${i*17})"><rect x="
 const vector=glyph(Array.from({length:12},(_,i)=>'<path d="M'+(16+i*8)+' 37v20" stroke-width="4"/>').join(''))
 const command=glyph([24,49,32,55].map((y,i)=>`<g transform="translate(${30+i*20} 0)"><path d="M0 12v52" opacity=".5"/><rect x="-6" y="${y-4}" width="12" height="8" rx="3" fill="currentColor"/></g>`).join(''))
 const motor=glyph('<path d="M47 8L60 35" stroke-width="12"/><g class="lever"><path d="M60 35v30" stroke-width="12"/><path d="M60 65h14" stroke-width="7"/></g><circle cx="60" cy="35" r="13" fill="#12212a"/><circle cx="60" cy="35" r="5" fill="currentColor"/>')
-// JOINT_TO_IDL in r1_velocity_policy_controller.py, keyed by joint name.
-const slots={waist_roll_joint:12,waist_yaw_joint:13}
-for(const [side,leg,arm] of [['left',0,15],['right',6,22]]){
- for(const [offset,parts] of [[leg,['hip_pitch','hip_roll','hip_yaw','knee','ankle_pitch','ankle_roll']],[arm,['shoulder_pitch','shoulder_roll','shoulder_yaw','elbow','wrist_roll']]]){
-  parts.forEach((name,k)=>slots[side+'_'+name+'_joint']=offset+k)
- }
-}
 const names=['Sensori','Stato','Ingressi','Policy','Comando','Motore']
 const actions=['Invia le misure','Prepara i dati','Consulta la rete','Prepara il comando','Aziona il motore','Mostra il movimento']
 const colors=['#5bdeff','#5bdeff','#abaaff','#abaaff','#baff50','#ffac55']

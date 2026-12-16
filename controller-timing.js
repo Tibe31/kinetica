@@ -38,7 +38,7 @@ export function timing(root,onInteract=()=>{}){
  <div class="ctlWire">LowCmd <strong>→</strong> <small>DDS</small> <strong>←</strong> LowState</div>
  <section><small>SIMULATORE MUJOCO</small>
  <div>Ricezione LowCmd</div>
- <div>Regolatore PD <span>200 Hz</span></div>
+ <div>Regolatore PD <span>alla ricezione*</span></div>
  <div>Calcolo coppia <b></b></div>
  <div>Movimento fisico <span>5 ms</span></div>
  <div>Nuove misure</div>
@@ -49,7 +49,7 @@ export function timing(root,onInteract=()=>{}){
  </div>
  <p>* Nell’esempio il simulatore invia una misura ogni 5 ms e la consegna avviene prima della lettura. Le frecce mostrano il percorso DDS dell’esercizio Python. Gli angoli e le coppie provengono dalla simulazione locale di Kinetica, che scambia i dati in memoria.</p>
  <p><b>Arrivo e lettura sono due eventi distinti.</b> Quando DDS consegna un messaggio LowState sul topic <code>rt/lowstate</code>, l’SDK chiama <code>OnLowState</code> per salvare il messaggio. È una callback asincrona. Un timer avvia invece <code>Step</code> ogni 5 ms e <code>ReadState</code> legge l’ultimo messaggio salvato.</p>
- <p><b>Chi decide e chi esegue?</b> Ogni quattro giri di Step, <code>PolicyStep</code> esegue la rete. Il controller ricava un nuovo bersaglio e a ogni giro pubblica un messaggio <code>LowCmd</code> sul topic <code>rt/lowcmd</code>. Il simulatore ricalcola la coppia PD ogni 5 ms usando l’angolo e la velocità del momento.</p>
+ <p><b>Chi decide e chi esegue?</b> Ogni quattro giri di Step, <code>PolicyStep</code> esegue la rete. Il controller ricava un nuovo bersaglio e a ogni giro pubblica un messaggio <code>LowCmd</code> sul topic <code>rt/lowcmd</code>. Nel bridge Python della prova il PD usa le misure locali quando riceve LowCmd. In Kinetica il PD viene eseguito prima di ogni passo fisico, anche senza messaggi DDS.</p>
  <details><summary>Segui il codice Python del controller</summary><pre>def OnLowState(self, msg):
     self.low_state = msg
 
@@ -60,7 +60,7 @@ if k % POLICY_EVERY == 0:
     cmd, action = self.PolicyStep(q, dq, quat, gyro, k * CONTROL_DT)
 # ... SetMotor prepara il comando a ogni giro
 self.pub.Write(self.low_cmd)</pre>
- <p>Con POLICY_EVERY = 4 il resto della divisione per 4 è zero ai giri 0, 4, 8… Il contatore conta esecuzioni di Step. Sul lato del simulatore, l’eventuale callback OnLowCmd si attiva quando viene consegnato un comando.</p></details>`
+ <p>Con POLICY_EVERY = 4 il resto della divisione per 4 è zero ai giri 0, 4, 8… Il contatore avanza a ogni esecuzione di Step. Nel bridge del simulatore la funzione che riceve il comando si chiama LowCmdHandler.</p></details>`
  const [play,next,reset]=root.querySelectorAll('.ctlButtons button')
  const lines=root.querySelectorAll('tbody tr')
  let index=0,timer
