@@ -1,3 +1,7 @@
+import {engineering,labSeries} from './engineering.js'
+import {advanced} from './advanced.js'
+import {advancedModels} from './advanced-models.js'
+import mini from './physics/mini_ppo.py?raw'
 import {reading} from './knowledge.js'
 import {followNeuron} from './controller-reading.js'
 import {attachLab} from './module-lab.js'
@@ -12,6 +16,7 @@ const dagger=['Ross, Gordon e Bagnell · DAgger','https://proceedings.mlr.press/
 const replay='Episodi MuJoCo registrati a 50 Hz con physics/learning.py. La vista segue il bacino. Ogni scelta seleziona un episodio completo allo stesso istante.'
 const synthetic='Esempio cinematico calcolato nel browser. Il modello visualizza gli angoli prescritti, senza simulare forze o contatti.'
 export const learning={
+...advanced,
 9:{
  title:'Che cos’è una policy?',ask:'Chiedi di avanzare. Chi sceglie come piegare il ginocchio?',color:'#bdff50',
  intro:'Prova a camminare alla stessa velocità prima in equilibrio, poi mentre inciampi. L’obiettivo è identico, la prossima mossa può essere molto diversa. Chi sceglie quella mossa per R1?',
@@ -175,16 +180,21 @@ export function renderLearning(id,ready){
   body.querySelector('.reading').before(example)
   followNeuron(example)
  }
+ if(id===22){
+  code.insertAdjacentHTML('beforeend','<details><summary>PyTorch · physics/mini_ppo.py completo</summary><pre></pre></details>')
+  code.querySelector('details pre').textContent=mini
+ }
  if(id===12){
   code.insertAdjacentHTML('beforeend','<details><summary>Python · physics/train.py completo</summary><pre></pre></details>')
   code.querySelector('details pre').textContent=train
  }
  if(id===12||id===15)body.insertAdjacentHTML('beforeend','<button class="on" data-page="tappa-5">Tappa 5 · Addestra lo studente →</button>')
  body.querySelector('.labJump').onclick=()=>{
-  const heading=body.querySelector('.inlineLab > h3')
+  const heading=body.querySelector('.labSeries > h3,.inlineLab > h3')
   heading.tabIndex=-1
   heading.scrollIntoView({block:'start'})
   heading.focus({preventScroll:true})
  }
- return attachLab(id,ready,{after:id===11?2:1,...m.lab},models[id])
+ if(engineering[id])return labSeries(body,id,ready,m.lab,advancedModels[id])
+ return attachLab(id,ready,{after:id===11?2:1,...m.lab},advancedModels[id]??models[id])
 }

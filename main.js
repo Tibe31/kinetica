@@ -1,3 +1,4 @@
+import {engineering} from './engineering.js'
 import {learning,renderLearning} from './learning.js'
 import {architecture,title as architectureTitle,quiz as architectureQuiz,searchText} from './architecture.js'
 import {practices,mountPractice} from './practice.js'
@@ -44,13 +45,26 @@ const introId=meta.length
 meta.push([architectureTitle,'Chi decide dove andare e chi sceglie come muovere i giunti?'])
 for(const [id,m] of Object.entries(learning))meta[id]=[m.title,m.ask,m.color]
 // Stable storage IDs are independent of the order in the course.
-const ids=[introId,0,1,2,3,4,9,10,5,11,12,13,14,15,6,7]
+const ids=[introId,0,1,2,3,4,9,10,5,11,12,13,14,15,6,7,16,17,18,19,20,21,22,23]
+const areas=[
+ ['Fondamenti',[0,1,2]],['Matematica della robotica',[1,17]],['Sistemi di controllo',[3,18,19]],
+ ['Percezione e stima dello stato',[2,16]],['Simulazione',[6,13,14]],['Apprendimento robotico',[6,7,8,9,10,11,22]],
+ ['Robotica autonoma',[17,20,21]],['Physical AI e modelli multimodali',[0,11,12,21]],['Deployment e validazione',[4,5,14,15,23]]
+]
+const filter=$('#courseArea')
+areas.forEach(([label],i)=>filter.add(new Option(String(i+1).padStart(2,'0')+' · '+label,i)))
+filter.onchange=()=>render()
 const numberOf=id=>String(ids.indexOf(id)).padStart(2,'0')
 let expanded=false
 const done=JSON.parse(localStorage.done||'[]'), saved=JSON.parse(localStorage.saved||'[]')
 function render(){
  $('#progress span').textContent=Math.round(done.length/ids.length*100)+'%'
+ $('#areaBar').hidden=!expanded
  $('#cards').innerHTML='<button data-id="'+introId+'" class="archCard"><small>MODULO 00 · '+(done.includes(introId)?'COMPLETATO ✓':'INIZIA QUI')+'</small><strong>'+architectureTitle+'</strong><span>'+meta[introId][1]+'</span><i aria-hidden="true">→</i></button>'+ids.slice(1,expanded?ids.length:5).map(i=>{const [title,desc,c]=meta[i];return '<button data-id="'+i+'" class="card" style="--c:'+c+'"><small>MODULO '+numberOf(i)+'</small>'+art(i)+'<h3>'+title+'</h3><p>'+desc+'</p><div class="row">'+(done.includes(i)?'Completato ✓':'3 lezioni · Quiz')+icon('arrow-up-right')+'</div></button>'}).join('')
+ if(expanded&&filter.value!=='all'){
+  const group=areas[+filter.value][1]
+  for(const card of $('#cards').children)card.hidden=!group.includes(ids.indexOf(+card.dataset.id))
+ }
  refresh()
 }
 render()
@@ -74,7 +88,7 @@ function moduleIndex(){
  const outline=$('#outline'),picker=$('#sectionPicker')
  const sections=[
   [article.querySelector('h2'),'Introduzione'],
-  ...Array.from(article.querySelectorAll('#lessonTopics > h3, .controllerReading > h3, .inlineLab > h3, #lessonTopics > .practiceEntry > summary'),el=>[el,el.textContent]),
+  ...Array.from(article.querySelectorAll('#lessonTopics > h3, .controllerReading > h3, #lessonTopics > .inlineLab > h3, .labSeries > h3, #lessonTopics > .practiceEntry > summary'),el=>[el,el.textContent]),
   [article.querySelector('.reading'),'Approfondimenti tecnici'],
   [$('#codeTopic'),'Codice e laboratorio'],
   [$('#quiz').previousElementSibling,'Verifica e fonti']
@@ -116,7 +130,7 @@ function lesson(i,key){
  const intro=i===introId
  const lessonData=learning[i]
  const q=intro?architectureQuiz:lessonData?.quiz??units[i][3]
- modal('MODULO '+numberOf(i)+(intro?' · INTRODUZIONE':' / 15'),'<button id="save"></button><h2>'+meta[i][0]+'</h2>'+'<div id="lessonTopics"></div>'+'<section id="lab"></section><small>VERIFICA</small><h3>'+q[0]+'</h3><div id="quiz">'+q.slice(1,4).map(s=>'<button class="item">'+s+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><div id="next"></div><h3>Fonti</h3>'+(lessonData?lessonData.sources.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(''):links(intro?[0,6,8]:units[i][4])),true)
+ modal('MODULO '+numberOf(i)+(intro?' · INTRODUZIONE':' / '+(ids.length-1)),'<button id="save"></button><h2>'+meta[i][0]+'</h2>'+'<div id="lessonTopics"></div>'+'<section id="lab"></section><small>VERIFICA</small><h3>'+q[0]+'</h3><div id="quiz">'+q.slice(1,4).map(s=>'<button class="item">'+s+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><div id="next"></div><h3>Fonti</h3>'+(lessonData?lessonData.sources.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(''):links(intro?[0,6,8]:units[i][4])),true)
  if(intro){
   $('#lab').remove()
   disposeLesson=architecture($('#lessonTopics'))
@@ -187,7 +201,7 @@ function page(p){
  const input=$('article input')
  input.oninput=()=>{
  const match=s=>s.toLowerCase().includes(input.value.toLowerCase().trim())
- $('#results').innerHTML=((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+(i===introId?searchText:JSON.stringify(learning[i]??[introductions[i],observations[i],studies[i],units[i],depth[i],drills[i]]))))))+(p==='search'?practices.map(([title,desc],i)=>match(title+' '+desc)?'<button class="item" data-practice="'+i+'">Laboratorio · '+title+' →</button>':'').join('')+searchCards(input.value):'')+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
+ $('#results').innerHTML=((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+(i===introId?searchText:JSON.stringify(learning[i]?[learning[i],engineering[i]]:[introductions[i],observations[i],studies[i],units[i],depth[i],drills[i]]))))))+(p==='search'?practices.map(([title,desc],i)=>match(title+' '+desc)?'<button class="item" data-practice="'+i+'">Laboratorio · '+title+' →</button>':'').join('')+searchCards(input.value):'')+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
  }
  input.oninput();input.focus()
  }
@@ -249,7 +263,7 @@ function route(){
  pendingLab?.abort()
  pendingLab=null
  const path=location.hash.slice(1)
- const module=path.match(/^modulo-(0?[0-9]|1[0-5])$/)
+ const module=path.match(/^modulo-(0?[0-9]|1[0-9]|2[0-3])$/)
  const stage=path.match(/^tappa-([1-7])$/)
  const guided=!!stage||path==='studente'
  const physical=/^(mujoco|prova-[1-7](?:-si|-no)?)$/.test(path)

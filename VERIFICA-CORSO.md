@@ -4,7 +4,7 @@ La verifica riguarda i requisiti del prompt allegato e la versione locale di Kin
 
 ## Struttura e prove
 
-Il modulo 00 distingue destinazione, velocità richiesta, azioni della policy e obiettivi dei motori. I moduli 01–15 seguono il ciclo dal giunto alla nuova misura. Ogni prova è raggiungibile con **Vai alla prova 3D**. Nella stessa pagina trovi il percorso dei dati, una scena orientabile, valori sincronizzati, una tabella tecnica e due domande con risposta apribile.
+Il modulo 00 distingue destinazione, velocità richiesta, azioni della policy e obiettivi dei motori. I moduli 01–23 seguono il ciclo dal giunto alla nuova misura. Ogni prova è raggiungibile con **Vai alla prova 3D**. Nella stessa pagina trovi il percorso dei dati, una scena orientabile, valori sincronizzati, una tabella tecnica e due domande con risposta apribile.
 
 | Modulo | Prova da ripetere | Risultato atteso | Origine |
 | --- | --- | --- | --- |
@@ -24,6 +24,14 @@ Il modulo 00 distingue destinazione, velocità richiesta, azioni della policy e 
 | [13 · Training](http://127.0.0.1:8765/#modulo-13) | Disattiva la spinta | Scarto massimo nullo | Coppie di prove MuJoCo |
 | [14 · Trasferimento](http://127.0.0.1:8765/#modulo-14) | Leggi la spalla a 750 ms con L = 300 ms e τ = 450 ms | Rimangono circa 25,8° su 70° | Risposta del primo ordine ipotetica |
 | [15 · Diagnostica](http://127.0.0.1:8765/#modulo-15) | Ferma a 1 s e cambia la fonte del disegno | La lettura risale a 580 ms. Età 420 ms | Segnale sintetico con riferimento noto |
+| [16 · Stima](http://127.0.0.1:8765/#modulo-16) | +18 cm/s, rumore velocità zero, misura ogni 10 cicli | A 5 s scarto +36 cm con sola odometria e +1,6 cm con stima del bias | MuJoCo con sensori sintetici |
+| [17 · Cinematica](http://127.0.0.1:8765/#modulo-17) | Trascina il bersaglio | Cambiano tre angoli e il residuo in 3D | IK smorzata sulla geometria URDF |
+| [18 · PID](http://127.0.0.1:8765/#modulo-18) | Confronta PD e ammettenza a 0,94 s | Cambia il riferimento verde | Dinamica semplificata |
+| [19 · ZMP](http://127.0.0.1:8765/#modulo-19) | Leggi il margine iniziale | −3,3 cm | Pendolo inverso lineare |
+| [20 · Navigazione](http://127.0.0.1:8765/#modulo-20) | Chiudi una corsia | A* trova sei mosse | Griglia nota, posa interpolata |
+| [21 · Presa](http://127.0.0.1:8765/#modulo-21) | Sposta la sfera da 6 a 30 cm | Il secondo tentativo manca | Aggancio cinematico |
+| [22 · PPO](http://127.0.0.1:8765/#modulo-22) | 20 lotti, bersaglio 1,10 rad | Il gomito arriva a 1,10 rad | Valutazione di una policy PyTorch sul compito ridotto |
+| [23 · Deployment](http://127.0.0.1:8765/#modulo-23) | Confronta code a 1 s | Età 460 e 60 ms | Tempi ipotetici |
 
 ## Matrice di copertura
 
@@ -41,6 +49,16 @@ Il modulo 00 distingue destinazione, velocità richiesta, azioni della policy e 
 | Imitazione, dataset, errori cumulativi, DAgger, offline, ibridi e VLA | 00, 06, 10–12, laboratori sulle sequenze e tappe 5–6 | Behavioral cloning eseguibile localmente. DAgger, RL offline e VLA sono trattati a livello di metodo. Le prove su ACT e diffusione sono semplificate. |
 | Sim-to-real, randomizzazione, latenza e dinamica diversa | 05, 14 e tappe 6–7 | Confronti ripetibili in simulazione. La validazione su hardware rimane fuori dal perimetro. |
 
+## Prove di ingegneria nei moduli 16–19
+
+| Selezione | Verifica | Cosa misura |
+| --- | --- | --- |
+| M16 · Azimut ed EKF | A 5 s passa da integrazione a EKF | L’errore angolare passa da +30,31° a −0,10° con direzione sintetica |
+| M17 · Jacobiano in cammino | A 3,70 s cambia la semifinestra da 20 a 100 ms | Jv resta a 0,47339 m/s, la media temporale cambia |
+| M18 · LQR e MPC | A 0,80 s confronta il controllo con e senza anteprima | Il gomito isolato raggiunge 0,791 rad con anteprima, 0,35 senza |
+| M19 · Inerzia e momento | Seleziona il bilancio a 3,70 s | Il solo termine diagonale è negativo, la riga completa positiva |
+| M19 · Corpo intero | A 2 s attiva i vincoli a parità di compito | Spostamento della caviglia da 88,483 a 0,007 mm. La verifica è cinematica |
+
 ## Riferimenti e riproducibilità
 
 - Le dotazioni generali si confrontano con la [scheda R1 di Unitree](https://www.unitree.com/R1/). Per configurazioni e numeri locali fanno fede il modello URDF, il file MuJoCo e i metadati ONNX della prova.
@@ -48,6 +66,6 @@ Il modulo 00 distingue destinazione, velocità richiesta, azioni della policy e 
 - Per la compatibilità delle QoS si veda [Fast DDS, Standard QoS Policies](https://fast-dds.docs.eprosima.com/en/latest/fastdds/dds_layer/core/policy/standardQosPolicies.html). Questo riferimento descrive i concetti, senza attribuire a Unitree una particolare implementazione.
 - Per la politica stocastica e il ritorno si veda [Spinning Up, concetti di RL](https://spinningup.openai.com/en/latest/spinningup/rl_intro.html). Per la raccolta iterativa delle etichette si veda [Ross, Gordon e Bagnell, DAgger](https://proceedings.mlr.press/v15/ross11a.html).
 
-Dalla radice del progetto, con l’ambiente Python della simulazione e i pesi locali lungo1, `python -m physics.lesson_traces` e `python -m physics.learning` rigenerano i segmenti salvati. `python -m unittest physics.test_lab` confronta fra l’altro le tracce con nuove esecuzioni. `npm run offline` incorpora i dati nel file autonomo. Su Windows con Edge, `node check-module-labs.mjs` e `node check-learning.mjs` controllano i moduli 01–15, i cursori, il tempo, le scene e la larghezza mobile.
+Dalla radice del progetto, con l’ambiente Python della simulazione e i pesi locali lungo1, `python -m physics.lesson_traces` e `python -m physics.learning` rigenerano i segmenti salvati. `python -m unittest physics.test_lab` confronta fra l’altro le tracce con nuove esecuzioni. `npm run offline` incorpora i dati nel file autonomo. Su Windows con Edge, `node check-module-labs.mjs`, `node check-learning.mjs` e `node check-advanced.mjs` controllano i moduli 01–23, i cursori, il tempo, le scene e la larghezza mobile.
 
 Queste verifiche controllano coerenza numerica e usabilità tecnica. La comprensione da parte di un principiante resta da valutare con una prova didattica, ad esempio facendogli spiegare perché una misura può essere vecchia anche quando il grafico continua ad aggiornarsi.

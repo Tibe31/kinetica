@@ -8,8 +8,8 @@ try{
  page.setDefaultTimeout(10000)
  await page.goto(new URL('./Kinetica.html#courses',import.meta.url).href)
  const cards=page.locator('#cards button')
- assert.equal(await cards.count(),16)
- assert.deepEqual(await cards.evaluateAll(els=>els.map(el=>Number(el.dataset.id))),[8,0,1,2,3,4,9,10,5,11,12,13,14,15,6,7])
+ assert.equal(await cards.count(),24)
+ assert.deepEqual(await cards.evaluateAll(els=>els.map(el=>Number(el.dataset.id))),[8,0,1,2,3,4,9,10,5,11,12,13,14,15,6,7,16,17,18,19,20,21,22,23])
  await cards.nth(6).click()
  for(let n=6;n<=13;n++){
   assert.match(await page.innerText('#label'),new RegExp('MODULO '+String(n).padStart(2,'0')))

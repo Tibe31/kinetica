@@ -2,15 +2,21 @@
 
 ## MuJoCo e percorso Physical AI
 
-Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. La pagina Percorso raccoglie sette tappe con prove in MuJoCo. La pagina Moduli contiene il modulo introduttivo **00 · Architettura di un robot intelligente** e quindici moduli di approfondimento. Il confronto animato del modulo 00 usa quattro decisioni del maestro a parità di stato. Per rigenerarlo con la policy locale esegui `python -m physics.architecture` prima della build offline. Le 19 schede tecniche sono incluse in knowledge.json e ricercabili anche offline. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 resta fuori dal repository.
+Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. La pagina Percorso raccoglie sette tappe con prove in MuJoCo. La pagina Moduli contiene il modulo introduttivo **00 · Architettura di un robot intelligente** e ventitré moduli di approfondimento in nove aree. Il confronto animato del modulo 00 usa quattro decisioni del maestro a parità di stato. Per rigenerarlo con la policy locale esegui `python -m physics.architecture` prima della build offline. Le 19 schede tecniche sono incluse in knowledge.json e ricercabili anche offline. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 resta fuori dal repository.
 
 ## Laboratori interattivi
 
-I moduli 01–15 hanno una prova 3D integrata nella pagina, con avanzamento di 20 ms, grafico e domande di verifica. La [matrice del corso](VERIFICA-CORSO.md) indica per ogni prova quali dati sono reali della simulazione e quali sono esempi semplificati.
+I moduli 01–23 hanno una prova 3D integrata nella pagina, con avanzamento di 20 ms, grafico e domande di verifica. La [matrice del corso](VERIFICA-CORSO.md) indica per ogni prova quali dati sono reali della simulazione e quali sono esempi semplificati.
 
 Per aggiungere una prova, abbina la voce didattica in `module-studies.js` alla funzione di calcolo in `lesson-models.js` con lo stesso indice. `module-lab.js` coordina tempo, cursori e grafico. `lesson-view.js` usa uno scheletro separato, con le geometrie condivise del modello R1, senza modificare la posa della home. Le tracce dei moduli 04, 05 e 08 si rigenerano con `python -m physics.lesson_traces` prima della build offline.
 
 Per i moduli 06, 07 e 09–13 consulta `learning.js`, `learning-models.js` e `learning-examples.js`. Rigenera i confronti con `python -m physics.learning` prima di `npm run offline`. Il generatore usa lungo1, addestra due teste lineari in memoria e registra dodici episodi. I pesi dello studente nel laboratorio locale restano invariati. I numeri nei link indicano la nuova posizione nel corso. I segnalibri e i quiz interni conservano gli identificativi precedenti, incluso Training ora nel modulo 08.
+
+Per i moduli 16–23 vedi `advanced.js` (lezioni), `advanced-models.js` (calcoli) e `lesson-overlays.js` (secondo robot, oggetti e mappa). Il [modulo 16](http://127.0.0.1:8765/#modulo-16) confronta quattro stime sullo stesso replay di lungo1 con misure sintetiche. Il clone azzurro differisce solo nella coordinata X. Il [modulo 17](http://127.0.0.1:8765/#modulo-17) permette di trascinare il bersaglio sul piano XZ.
+
+I moduli 16–19 offrono cinque prove aggiuntive tramite i pulsanti sopra la scena. Per riallineare le registrazioni con il modello ONNX locale esegui, nell’ambiente Python della simulazione, `python -m physics.lesson_traces` e `python -m physics.engineering`. Il secondo script genera `engineering-traces.json`. Verifica i dati con `python -m unittest physics.test_lab physics.test_engineering` e incorpora le tracce con `npm run offline`. La stima di azimut e i calcoli multicorpo usano la camminata del maestro. Il gomito isolato e il coordinamento cinematico sono esperimenti separati.
+
+Per rigenerare il training indipendente del gomito del modulo 22 esegui `uv run --no-project --with torch --index-url https://download.pytorch.org/whl/cpu python -m physics.mini_ppo` dalla radice del progetto. Il file `ppo-traces.json` contiene valutazioni, senza i pesi completi. Per riprodurre la versione di riferimento usa PyTorch CPU 2.15.0. Con `npm run offline` incorpori i dati aggiornati. Su Windows `node check-advanced.mjs` controlla calcoli, interazioni e layout nel browser.
 
 Nella home e nella pagina Moduli trovi tre prove che funzionano anche senza il server Python.
 

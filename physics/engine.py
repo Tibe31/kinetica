@@ -46,7 +46,7 @@ class Engine:
             ("default_joint_pos","joint_stiffness","joint_damping","action_scale"))
         self.feet = [m.body(side+"_ankle_roll_link").id for side in ("left","right")]
 
-    def rollout(self, speed=.45, mode="expert", gravity=9.81, friction=1., push=0., delay=0, seconds=6, collect=None, actor=None):
+    def rollout(self, speed=.45, mode="expert", gravity=9.81, friction=1., push=0., delay=0, seconds=6, collect=None, actor=None, observe=None):
         m = self.m
         m.opt.gravity[2] = -gravity
         m.geom_friction[:,0] = friction
@@ -82,6 +82,8 @@ class Engine:
             d.ctrl[self.u] = tau
             d.xfrc_applied[1,1] = push if 150<=k<155 else 0
             mj.mj_forward(m,d)
+            if observe is not None:
+                observe(k, m, d)
             loads = [0.,0.]
             centers = np.zeros((2,3))
             for j,contact in enumerate(d.contact):

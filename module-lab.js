@@ -26,12 +26,12 @@ function graph(frames){
  ${[0,50,100].map(k=>`<text text-anchor="${k===100?'end':'start'}" x="${56+3.66*k}" y="128">${fmt(frames[k].t,1)} s</text>`).join('')}
  <path class="labCursor" stroke="white" d="M0 5V110"/></svg>`
 }
-export function attachLab(i,modelReady,s=studies[i],exp=experiments[i]){
+export function attachLab(i,modelReady,s=studies[i],exp=experiments[i],host){
  const box=document.createElement('section')
  box.className='inlineLab'
  const $=q=>box.querySelector(q)
  const recorded=exp.recorded??(i>=3&&i<=5)
- const guides=recorded?'Punto verde sul giunto, freccia verde per la coppia. Frecce azzurra e arancio per i carichi sinistro e destro. Lunghezze indicative.':i===0?'Assi e traccia del polso':i===2?'Asse della coppia':'Evidenzia il giunto'
+ const guides=exp.guides??(recorded?'Punto verde sul giunto, freccia verde per la coppia. Frecce azzurra e arancio per i carichi sinistro e destro. Lunghezze indicative.':i===0?'Assi e traccia del polso':i===2?'Asse della coppia':'Evidenzia il giunto')
  box.innerHTML=`
  <h3>${s.title}</h3><p>${s.why}</p>
  <div class="labFlow" aria-label="Ordine dei passaggi">${s.path.map(v=>'<span>'+v+'</span>').join('')}</div>
@@ -42,7 +42,7 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i]){
  </div>
  <div class="labSettings">${exp.controls.map(ctrl).join('')}<div class="labPlot"></div>
  <div class="labKey"></div></div></div>
- <div class="labNumbers"></div>
+ <div class="labNumbers"></div><div class="labNote"></div>
  <div class="labTransport">
  <button class="primary labPlay">Avvia</button>
  <button class="outline labStep" aria-label="Avanza di 20 millisecondi">+20 ms</button>
@@ -61,21 +61,24 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i]){
  ${s.checks.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')}
  </details>`
  const parent=document.querySelector('#lessonTopics')
- parent.querySelectorAll(':scope > .topic')[s.after-1].after(box)
+ if(host)host.replaceChildren(box)
+ else parent.querySelectorAll(':scope > .topic')[s.after-1].after(box)
  const fields=[...box.querySelectorAll('.labSettings input,.labSettings select')]
  const playback=$('.labPlay'),step=$('.labStep'),seek=$('.labSeek'),guide=$('.labGuides input')
- let k=recorded?35:0,frames,scene,closed=false,running=false,request,start
+ let k=exp.start??(recorded?35:0),frames,scene,closed=false,running=false,request,start
  const path=[...box.querySelectorAll('.labFlow span')]
  function draw(){
   const f=frames[k]
   scene?.draw(f,k,guide.checked)
+  $('.labNote').textContent=f.note??''
   $('.labNumbers').innerHTML=f.values.map(v=>'<span>'+v+'</span>').join('')
   $('.labCursor').setAttribute('transform','translate('+(56+k*3.66)+' 0)')
-  $('.labKey').innerHTML=exp.keys.map((name,j)=>'<span style="color:'+palette[j]+'">'+name+' '+fmt(f.plot[j],exp.unit==='rad'?4:2)+' '+exp.unit+'</span>').join('')
+  const legend=f.legend??exp
+  $('.labKey').innerHTML=legend.keys.map((name,j)=>'<span style="color:'+palette[j]+'">'+name+' '+fmt(f.plot[j],legend.unit==='rad'?4:2)+' '+legend.unit+'</span>').join('')
   $('.labTransport output').textContent=fmt(f.t)+' s'
   seek.value=k
   step.disabled=k===100
-  playback.textContent=running?'Pausa':k===0?'Avvia':k===100?'Ripeti':'Riprendi'
+  playback.textContent=running?'Pausa':k===100?'Ripeti':'Avvia'
   if(f.fields){
    path.forEach((p,j)=>p.textContent=f.packet[j])
    $('.packetView').innerHTML=f.fields.map(v=>'<span>'+v+'</span>').join('')
@@ -83,7 +86,7 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i]){
  }
  function advance(now){
   if(!running)return
-  const next=Math.min(100,Math.floor((now-start)/80))
+  const next=Math.max(k,Math.min(100,Math.floor((now-start)/80)))
   if(next!==k){k=next;if(k===100)pause();draw()}
   if(running)request=requestAnimationFrame(advance)
  }
@@ -91,7 +94,7 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i]){
   cancelAnimationFrame(request)
   running=false
   box.classList.remove('animating')
-  playback.textContent=k===100?'Ripeti':k?'Riprendi':'Avvia'
+  playback.textContent=k===100?'Ripeti':'Avvia'
  }
  function compute(){
   const values=fields.map(el=>{
@@ -125,15 +128,25 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i]){
  }
  compute()
  const stage=$('.labStage')
- const observer=new IntersectionObserver(([entry])=>{
-  if(!entry.isIntersecting){pause();return}
+ function prepare(){
   if(scene)return
   modelReady.then(model=>{
    if(closed||scene)return
    scene=mountView(stage,model)
+   if(frames[0].wristGoal&&!frames[0].pick)scene.onMove((x,z)=>{
+    pause()
+    fields[0].value=x;fields[1].value=z
+    compute()
+   })
    scene.reset(frames,true);draw()
   }).catch(error=>{console.error(error);if(!closed)stage.textContent='3D non disponibile. Puoi usare il grafico e i controlli.'})
+ }
+ const observer=new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting)prepare()
+  else pause()
  })
+ const jump=box.closest('article').querySelector('.labJump')
+ jump?.addEventListener('click',prepare)
  observer.observe(box)
- return ()=>{closed=true;pause();observer.disconnect();scene?.close()}
+ return ()=>{closed=true;jump?.removeEventListener('click',prepare);pause();observer.disconnect();scene?.close()}
 }
