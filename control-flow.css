@@ -100,3 +100,8 @@
  .flowInfo .row button{font-size:12px}
  .flowNodes small{overflow-wrap:anywhere}
 }
+
+.flowTools{flex-wrap:wrap;row-gap:6px}
+.flowTools :is(.flowPrev,.flowNext){white-space:nowrap;color:var(--green);font-size:14px;min-height:32px}
+.flowTime input{min-width:0;flex:1}
+.flowCompare{color:#8edffb;font-size:14px;line-height:1.55}

@@ -14,8 +14,39 @@ try{
   await page.click('.introLink')
   await page.waitForSelector('#overview')
   assert.equal(await page.locator('.r1Part').count(),7)
+  const map=page.locator('.ddsIntro')
+  for(const [i,name] of ['processo 2','PC esterno','Jetson'].entries()){
+   await map.locator('button').nth(i).click()
+   assert.ok((await map.locator('.ddsDiagram').textContent()).includes(name))
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+  }
+  assert.ok(await page.isVisible('.r1PD .pdEquation'))
+  assert.match(await page.innerText('.r1PD dl'),/\+2 − 1 = \+1 N·m/)
+  for(const selector of ['.ctlParams']){
+   const summary=page.locator(selector+' > summary')
+   await summary.click()
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+   await summary.click()
+  }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
   if(width===1366){
+   const elbow=page.locator('.elbowDemo')
+   const marks=elbow.locator('.elMarks button')
+   const fields=elbow.locator('.elValues b')
+   for(const i of [0,1]){
+    await elbow.locator('.elCases button').nth(i).click()
+    assert.equal(await fields.last().innerText(),i?'1,000 N·m':'31,416 N·m')
+    await marks.nth(1).click()
+    assert.equal(await fields.last().innerText(),'0,000 N·m')
+    assert.notEqual(await fields.nth(1).innerText(),'0,000 rad/s')
+    await marks.nth(2).click()
+    assert.match(await fields.last().innerText(),/^-/)
+    assert.equal(await fields.first().innerText(),'0 rad/s')
+    await marks.last().click()
+    await elbow.locator('.elControls button').click()
+    await page.waitForFunction(()=>+document.querySelector('.elControls input').value<500)
+    await elbow.locator('.elControls button').click()
+   }
    await page.click('[data-scroll="3"]')
    await page.click('#r1Play')
    await page.waitForSelector('[data-knee="1"][aria-pressed="true"]',{timeout:12000})
@@ -24,6 +55,15 @@ try{
     await step.click()
     const value=await step.locator('b').textContent()
     assert.ok((await page.innerText('.r1Step:visible')).replaceAll('\u2212','-').includes(value),value)
+   }
+   const ticks=await page.locator('.ctlDemo tbody button').all()
+   assert.equal(ticks.length,9)
+   for(const [i,tick] of ticks.entries()){
+    await tick.click()
+    assert.match(await page.innerText('.ctlDemo .ctlNet'),i%4?/in attesa/:/eseguita/)
+    const readings=await page.locator('.r1Readout dd').allTextContents()
+    assert.equal(readings[0],['0,24208 rad','0,23206 rad','0,21903 rad'][Math.floor(i/4)])
+    assert.equal(readings[3],['−15,18','−14,85','−14,64','−14,50','−15,38','−14,94','−14,63','−14,42','−15,56'][i]+' N·m')
    }
    for(const link of await page.locator('.r1Links button').all()){
     await link.click()

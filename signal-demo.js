@@ -101,7 +101,7 @@ export function signalPanel({panel,mode,values,overlay,limits,set,reset,seek}){
   $('.signalExplain div').innerHTML=fault?
    'Nella prova arriva una misura ogni 100 ms. L’età è il tempo trascorso dall’ultima misura disponibile. Se supera la soglia, il controller considera il valore troppo vecchio. Cambia la soglia a tempo fermo. Cambia il giudizio sul dato, mentre il gesto rimane identico. Il bianco è il riferimento noto solo nella simulazione.':
    `Il sensore di posizione misura un angolo. Il programma cerca <code>${name}</code> nella mappa dell’esempio R1 a 26 assi. Nell’elenco del programma ha indice ${index}, contando da zero. Il messaggio usa la casella ${slots[index]}.<pre>q = low_state.motor_state[${slots[index]}].q
-gradi = q * 180 / π</pre>Il campo <code>q</code> contiene radianti. Le caselle riservate spiegano perché i due numeri possono differire. Prova il polso destro, indice 23 e casella 26. LowState descrive una misura. Per chiedere un movimento servirebbe un comando separato.`
+gradi = q * 180 / π</pre>Il campo <code>q</code> contiene radianti. Le caselle riservate spiegano perché i due numeri possono differire. Prova il polso destro, indice 23 e casella 26. Il messaggio LowState viaggia sul topic rt/lowstate e descrive una misura. Per chiedere un movimento il controller invierebbe un messaggio LowCmd sul topic rt/lowcmd.`
  }
  function configure(){
   const name=axes[index]

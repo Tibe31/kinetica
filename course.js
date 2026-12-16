@@ -1,3 +1,5 @@
+import {dds} from './dds.js'
+import {gains} from './controller-timing.js'
 import {followClock,followMessage} from './controller-reading.js'
 import {reading} from './knowledge.js'
 import {go} from './path.js'
@@ -32,12 +34,21 @@ export function enhance(i,launch){
   }
   el.append(part)
  })
+ if(i===2){
+  const example=document.createElement('section')
+  example.className='controllerReading'
+  body.append(example)
+  gains(example)
+ }
  if(i===3||i===4){
   const example=document.createElement('section')
   example.className='controllerReading'
   if(i===3){
    body.append(example)
    followMessage(example)
+   const diagram=document.createElement("div")
+   example.prepend(diagram)
+   dds(diagram)
   }else if(i===4){
    body.querySelectorAll('.topic')[1].after(example)
    followClock(example)

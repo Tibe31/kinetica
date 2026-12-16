@@ -12,7 +12,7 @@ export function explainTraining(node){
  <p>Immagina di fermare il robot a metà passo. Il ginocchio sinistro è piegato di 22,65°. Il corpo si sta inclinando? Quanto velocemente si muove la gamba? Per decidere cosa chiedere ai motori, il robot usa anche queste informazioni.</p>
  <p>Una <b>policy</b> è la regola che trasforma ciò che il robot osserva e il comando che riceve in una decisione. Qui è una rete neurale. Ogni 20 millisecondi riceve 83 numeri e restituisce 24 suggerimenti, uno per giunto. Guardiamone uno.</p>
  <h4>2 · Prova a imitare un singolo comando</h4>
- <p>Al secondo 3,70 di una prova a 0,45 m/s il maestro vuole distendere il ginocchio. Propone −0,386. Il controllore converte quel numero in un angolo desiderato, partendo da 0,30 radianti e aggiungendo 0,15 volte la proposta. Ottiene 13,87°. Dopo 20 ms il ginocchio è arrivato a 22,39°. Ci vuole tempo per muovere una massa.</p>
+ <p>In un passo registrato a 0,45 m/s il maestro chiede di distendere il ginocchio. Propone −0,386. Il controllore converte quel numero in un angolo desiderato, partendo da 0,30 radianti e aggiungendo 0,15 volte la proposta. Ottiene 13,87°. Dopo 20 ms il ginocchio è arrivato a 22,39°. Ci vuole tempo per muovere una massa.</p>
  <div id="trials">${trials.map(([l],i)=>'<button data-trial="'+i+'">'+l+'</button>').join('')}</div>
  <div id="outcome" aria-live="polite"></div>
  <p>Questi sono risultati già misurati. I pulsanti cambiano il confronto senza allenare o salvare nulla. L’angolo confronta le decisioni sullo stesso identico istante del maestro. La distanza viene da una prova separata in cui lo studente guida da solo.</p>

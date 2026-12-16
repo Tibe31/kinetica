@@ -56,3 +56,13 @@
  #overview th:first-child{width:30%}
  #overview .r1Step{min-height:12em}
 }
+
+.r1PD h3{margin-top:32px}
+.pdEquation,.r1PD dl{background:#101a20;border:1px solid var(--line);border-radius:12px;padding:16px}
+.pdEquation{display:flex;flex-wrap:wrap;gap:10px;font:clamp(15px,1.4vw,20px) var(--mono);color:#72ddff}
+.pdEquation span{white-space:nowrap}
+.pdEquation span:nth-of-type(2){color:#c3a9ff}
+.pdEquation span:last-child{color:var(--green)}
+.r1PD dl>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 0}
+.r1PD dl>div:last-child{border-top:1px solid var(--line);color:var(--green)}
+.r1PD dd{margin:0;font:15px var(--mono)}

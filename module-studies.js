@@ -44,9 +44,9 @@ export const studies=[
 },
 {
  after:3,title:'Apri un messaggio mentre il robot cammina',
- why:'Come in una conversazione, bisogna distinguere ciò che il robot riferisce da ciò che gli viene chiesto. Scegli un giunto, poi confronta i due campi q nello stesso istante.',
+ why:'Sul topic DDS rt/lowstate viaggia il messaggio LowState con le misure. Sul topic rt/lowcmd torna il messaggio LowCmd con gli obiettivi. Scegli un giunto, poi confronta i due campi q nello stesso istante.',
  path:['LowState','Osservazione','Azione','LowCmd'],
- watch:'Ferma il ginocchio a 3,70 s e poi scegli il polso destro. Segui gli indici e avanza di un campione. Il punto verde identifica il giunto. Le frecce azzurra e arancio indicano il carico normale sul piede sinistro e destro.',
+ watch:'Metti in pausa su un passo, osserva il ginocchio e poi scegli il polso destro. Segui gli indici e avanza di un campione. Il punto verde identifica il giunto. Le frecce azzurra e arancio indicano il carico normale sul piede sinistro e destro.',
  basis:'Misure MuJoCo a 50 Hz. Il percorso DDS ricostruisce i campi dell’esercizio Python. I passaggi della linea animata sono logici e non misurano il tempo di trasporto.',
  table:[['Messaggio','Campo e unità','Interpretazione'],['LowState','motor_state[i].q · rad','Angolo misurato'],['LowState','motor_state[i].dq · rad/s','Velocità misurata'],['LowState','imu_state · quaternione e rad/s','Orientamento e giroscopio'],['LowCmd','motor_cmd[i].q e dq · rad e rad/s','Riferimenti di posizione e velocità'],['LowCmd','kp e kd · N·m/rad e N·m·s/rad','Rigidezza e smorzamento'],['LowCmd','tau · N·m','Coppia aggiuntiva anticipata'],['LowCmd','mode e CRC','Modalità specifica dell’interfaccia e controllo di integrità']],
  detail:[
@@ -60,7 +60,7 @@ export const studies=[
  after:2,title:'Quale decisione sta raggiungendo il motore?',
  why:'È come guidare vedendo la strada in ritardo. Se il corpo cambia mentre un comando è in coda, anche una scelta sensata può arrivare quando il piede ha cambiato appoggio.',
  path:['Misura','Decisione','Attesa','Applicazione'],
- watch:'A 3,70 s passa da zero a due cicli di ritardo. Nella stessa prova confronta la curva delle decisioni con quella delle azioni applicate. Avanza due campioni. Ritrovi il valore calcolato prima?',
+ watch:'Ferma il replay e passa da zero a due cicli di ritardo. Nella stessa prova confronta la curva delle decisioni con quella delle azioni applicate. Avanza due campioni. Ritrovi il valore calcolato prima?',
  basis:'Due episodi separati a 0,45 m/s con coda in memoria. I corpi possono trovarsi in pose diverse allo stesso istante. Il ritardo aggiunto è controllato, la latenza DDS reale resta ignota.',
  table:[['Politica DDS','Domanda','Compromesso'],['Reliability','Cosa fare se manca un dato?','Best effort ammette perdite. Reliable può ritrasmettere e aumentare l’attesa.'],['History','Quanti campioni conservare?','Keep last limita la storia per istanza. Una coda profonda può conservare dati vecchi.'],['Deadline','Quanto spesso attendiamo un aggiornamento?','Il superamento può essere segnalato. Non produce il dato mancante.'],['Lifespan','Quanto dura la validità?','Può impedire la consegna di dati scaduti. La copia già salvata dal controller va controllata a parte.']],
  detail:[

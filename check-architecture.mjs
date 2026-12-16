@@ -38,7 +38,7 @@ try{
  await page.waitForSelector('[data-hop="4"][aria-pressed=true]',{timeout:15000})
  await page.click('.archLab .play')
  await page.click('.archLab .next')
- assert.match(await page.innerText('.archNote'),/3,72/)
+ assert.match(await page.innerText('.archNote'),/dopo 20 ms/)
  await page.click('.lessonRail button[data-part="2"]'); await page.click('article .reading summary')
  await page.fill('.rewardInput','0.45')
  assert.match(await page.innerText('.rewardResult'),/1,000/)

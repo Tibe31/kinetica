@@ -45,17 +45,41 @@ try{
   assert.equal(await sections.count(),3)
   if(i===3||i===4)await page.click('.lessonRail [data-part="2"]')
   const example=page.locator('.controllerReading')
+  if(i===2){
+   await page.click('.lessonRail [data-part="2"]')
+   assert.match(await example.innerText(),/kp = 100 .* kd = 2/)
+   await example.locator('select').selectOption('23')
+   assert.match(await example.innerText(),/kp = 20 .* kd = 1/)
+   for(const input of await example.locator('input').all())await input.fill('0')
+   assert.match(await example.locator('pre[aria-live]').innerText(),/≈ 0,000 N·m$/)
+  }
   if(i===3){
    assert.match(await example.innerText(),/obs\[14\] = 0,09523/)
+   const cursor=example.locator('input[aria-label="Istante della misura"]')
+   for(const [k,t] of [[0,'3,00 s'],[99,'4,98 s'],[35,'3,70 s']]){
+    await cursor.fill(String(k))
+    assert.equal(await example.locator('output').innerText(),t)
+    assert.doesNotMatch(await example.innerText(),/NaN|undefined/)
+   }
    await example.locator('select').selectOption({index:1})
    assert.match(await example.innerText(),/self.idl\[23\] = 26/)
    assert.match(await example.innerText(),/motor_cmd\[26\].*0,00467/)
   }
   if(i===4){
-   assert.equal(await example.locator('.chosen td').first().innerText(),'20')
-   await example.locator('input').fill('21')
-   assert.equal(await example.locator('.chosen td').first().innerText(),'40')
-   assert.match(await example.innerText(),/legge B a 25 ms/)
+   const rows=example.locator('tbody tr')
+   assert.equal(await rows.count(),9)
+   assert.deepEqual(await rows.locator('td:nth-child(5)').allTextContents(),[...'AAAABBBBC'].map(t=>'✓ Target '+t))
+   assert.deepEqual(await rows.locator('td:nth-child(4)').allTextContents(),['🧠','—','—','—','🧠','—','—','—','🧠'])
+   const buttons=example.locator('.ctlButtons button')
+   await buttons.first().click()
+   await page.waitForFunction(()=>document.querySelector('dialog .ctlNow').textContent.startsWith('5 ms'))
+   await buttons.first().click()
+   await buttons.nth(2).click()
+   for(let j=1;j<=8;j++){
+    await buttons.nth(1).click()
+    assert.equal(await example.locator('tr.now th').innerText(),j*5+' ms')
+   }
+   assert.ok(await buttons.nth(1).isDisabled())
   }
   if(i===5){
    await page.click('#close')

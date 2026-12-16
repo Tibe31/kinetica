@@ -35,7 +35,7 @@ async function inspect(host,joint=3){
   const res=await fetch('/api/weights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({joint})})
   const d=await res.json()
   if(!res.ok)throw Error(d.error)
-  host.innerHTML='<p>Studente locale · '+d.report.samples+' esempi · λ '+fmt(d.report.reg,3)+'. Usiamo lo stato registrato dal maestro a 3,70 s. I valori cambiano se riaddestri lo studente.</p><select aria-label="Giunto dello studente"></select><label>Coefficiente da esaminare <b></b><input type="range" min="0" max="128" value="35"></label><output></output><label><input type="checkbox"> Escludi questo termine nella somma</label><p class="weightTarget"></p><button>Rileggi lo studente salvato ↻</button>'
+  host.innerHTML='<p>Studente locale · '+d.report.samples+' esempi · λ '+fmt(d.report.reg,3)+'. Maestro e studente ricevono esattamente le stesse misure. Così puoi confrontare le risposte senza che cambi la posa. I valori cambiano se riaddestri lo studente.</p><select aria-label="Giunto dello studente"></select><label>Coefficiente da esaminare <b></b><input type="range" min="0" max="128" value="35"></label><output></output><label><input type="checkbox"> Escludi questo termine nella somma</label><p class="weightTarget"></p><button>Rileggi lo studente salvato ↻</button>'
   const menu=host.querySelector('select'),[idx,omit]=host.querySelectorAll('input')
   d.names.forEach((n,j)=>menu.add(new Option(n.replace('_joint',''),j,false,j===joint)))
   menu.onchange=()=>inspect(host,+menu.value)

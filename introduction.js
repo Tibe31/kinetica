@@ -1,3 +1,6 @@
+import {mountElbow} from './elbow.js'
+import {dds} from './dds.js'
+import {timing,gains} from './controller-timing.js'
 import html from './introduction.html?raw'
 import trace from './lesson-traces.json'
 import './introduction.css'
@@ -6,6 +9,8 @@ export function overview(root,openModule){
  root.innerHTML=html
  const find=s=>root.querySelector(s)
  const all=s=>[...root.querySelectorAll(s)]
+ dds(find('.ddsIntro'))
+ gains(find('.ctlParams div'))
  const toc=all('[data-scroll]')
  const headings=all('.r1Part h2')
  function jump(el){
@@ -40,10 +45,14 @@ export function overview(root,openModule){
  }
  steps.forEach((b,i)=>{
   b.querySelector('b').textContent=values[i]
-  b.onclick=()=>{select(i);stop()}
+  b.onclick=()=>{pauseElbow();pauseClock();select(i);stop()}
  })
  select(0)
+ const pauseElbow=mountElbow(find('.elbowDemo'),()=>{stop();pauseClock()})
+ const pauseClock=timing(find('.ctlDemo'),()=>{pauseElbow();stop()})
  play.onclick=()=>{
+  pauseElbow()
+  pauseClock()
   if(timer)return stop()
   if(current===steps.length-1)select(0)
   play.textContent='Ⅱ Pausa'
@@ -52,8 +61,10 @@ export function overview(root,openModule){
    select(current+1)
   },6500)
  }
- all('[data-module]').forEach(b=>b.onclick=()=>{stop();openModule(+b.dataset.module)})
+ all('[data-module]').forEach(b=>b.onclick=()=>{pauseElbow();pauseClock();stop();openModule(+b.dataset.module)})
  return active=>{
+  pauseElbow()
+  pauseClock()
   root.hidden=!active
   stop()
   if(active){

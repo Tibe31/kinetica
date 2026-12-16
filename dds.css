@@ -1,0 +1,17 @@
+.ddsMap{margin:24px 0;container-type:inline-size}
+.ddsChoices,.ddsDiagram{display:flex;gap:8px;align-items:center}
+.ddsChoices{flex-wrap:wrap}
+.ddsChoices button{font-size:14px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.ddsChoices button[aria-pressed=true]{color:var(--green);border-color:currentColor}
+.ddsDiagram{margin:16px 0;text-align:center;color:#72dcff;font:14px var(--mono)}
+.ddsDiagram>div:not(:nth-child(2)){flex:1;background:#13202a;padding:16px 6px;border-radius:12px;border:1px solid #26404e}
+.ddsDiagram :is(b,span){display:block;margin:8px 0}
+.ddsDiagram span+span{color:var(--green)}
+.ddsDiagram small{justify-content:center;letter-spacing:0}
+@container(max-width:450px){
+ .ddsDiagram{flex-direction:column}
+ .ddsDiagram>div{width:100%}
+ .ddsDiagram span{display:inline-block;margin:0 6px;font-size:0}
+ .ddsDiagram span:first-child:before{content:'LowState ↓';font-size:13px}
+ .ddsDiagram span:last-child:before{content:'↑ LowCmd';font-size:13px}
+}

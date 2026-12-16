@@ -38,7 +38,7 @@ export function delayPanel({panel,machine,overlay,reset,seek}){
    [press,'Pressione','Premi «Alza il braccio»','La richiesta è disponibile sul PC. Il controller la leggerà a '+ms(sample)+'. Attesa '+ms(wait)+'.'],
    [sample,'Lettura','Il controller legge la richiesta','Il programma prepara gli obiettivi dei motori. Impiega '+ms(compute)+' e termina a '+ms(ready)+'.'],
    [ready,'Pronto','Comando LowCmd pronto','Il programma ha calcolato gli angoli. Aspetta '+ms(queue)+' fino alla prima occasione di invio, a '+ms(send)+'.'],
-   [send,'Invio','LowCmd in viaggio','Il messaggio parte dal PC. Impiega '+ms(network)+' per arrivare al robot. La spalla è ancora ferma.'],
+   [send,'Invio','LowCmd in viaggio','Il PC pubblica il messaggio LowCmd sul topic DDS rt/lowcmd, il canale dei comandi. Impiega '+ms(network)+' per arrivare al robot. La spalla è ancora ferma.'],
    [arrival,'Arrivo','Comando ricevuto · parte il braccio','Il ritardo tra pressione e ricezione è '+total+'. Da ora il braccio impiega altri '+ms(gesture)+' per alzarsi.'],
    [end,'Fine','Braccio alzato','Dalla pressione alla posa finale passano '+ms(delay+gesture)+'. Di questi, '+ms(delay)+' precedono la ricezione e '+ms(gesture)+' servono al gesto.']
   ]

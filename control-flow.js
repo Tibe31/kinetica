@@ -24,7 +24,7 @@ export function controlFlow(el,data,config,seek,pause,cycle){
  const root=s=>el.querySelector(s)
  el.innerHTML=`
  <button class="leaveCycle">← Torna al replay</button>
- <div class="row"><small class="flowTitle"></small><div class="flowTools"><button class="tour">▷ Segui un ciclo</button><button class="flowNext">+20 ms →</button></div></div>
+ <div class="row"><small class="flowTitle"></small><div class="flowTools"><button class="tour">▷ Segui un ciclo</button><button class="flowPrev" aria-label="Campione precedente di 20 ms">← −20 ms</button><button class="flowNext">+20 ms →</button></div></div>
  <div class="deployment"><span>Schema · controller Python su</span><select aria-label="Computer del controller · schema"><option>PC esterno</option><option>Jetson a bordo</option></select><p></p></div>
  <div class="flowHosts"><strong>Robot R1</strong><strong>Messaggi DDS</strong><strong>Controller <small>PC esterno</small></strong></div>
  <div class="flowNodes">${names.map((name,k)=>`<button data-node="${k}" style="--tone:${colors[k]}"><span>0${k+1} · ${name}</span><i>${icons[k]}</i><b></b><small></small><u aria-hidden="true"></u></button>`).join('')}</div>
@@ -36,11 +36,12 @@ export function controlFlow(el,data,config,seek,pause,cycle){
   <div class="row"><button class="flowBack">← Indietro</button><button class="flowStep"></button></div>
  </div>
  <div class="flowTime"><output></output><input type="range" min="0" max="${data.frames.length-1}" aria-label="Tempo del ciclo di controllo"></div>
+ <p class="flowCompare"></p>
  <details><summary>Dentro il controller Python · 200 Hz e 50 Hz</summary>
  <p>Il controller è un programma Python. Il file policy.onnx contiene la rete e i pesi. Il programma apre il file con ort.InferenceSession e usa session.run per calcolare le azioni. Il tuo script specifica CPUExecutionProvider, quindi esegue la rete sulla CPU anche su Jetson. La GPU richiede un provider compatibile configurato esplicitamente. La scelta del computer qui cambia solo lo schema. La simulazione continua sul server locale.</p>
- <p><b>Dal robot al programma.</b> Nel tuo esercizio <code>OnLowState</code> conserva l’ultimo messaggio ricevuto su <code>rt/lowstate</code>. Ogni 5 ms <code>Step</code> usa <code>ReadState</code> per leggere gli angoli, le velocità, il quaternione e il giroscopio. Una lettura può riusare lo stesso messaggio se non ne è arrivato uno nuovo.</p>
+ <p><b>Dal robot al programma.</b> Nel tuo esercizio <code>OnLowState</code> conserva l’ultimo messaggio LowState ricevuto sul topic DDS <code>rt/lowstate</code>. Ogni 5 ms <code>Step</code> usa <code>ReadState</code> per leggere gli angoli, le velocità, il quaternione e il giroscopio. Una lettura può riusare lo stesso messaggio se non ne è arrivato uno nuovo.</p>
  <p><b>Dentro il programma.</b> Durante la camminata, ogni quattro iterazioni <code>PolicyStep</code> unisce le misure al comando di velocità, alla fase del passo e all’azione precedente. <code>BuildObs</code> prepara 83 ingressi e <code>session.run</code> esegue il modello ONNX. Il controller trasforma le 24 uscite in angoli obiettivo.</p>
- <p><b>Ritorno al robot.</b> Ogni 5 ms <code>SetMotor</code> compila i campi e <code>pub.Write</code> pubblica su <code>rt/lowcmd</code>. Tra due inferenze il programma riutilizza lo stesso obiettivo. La coppia aggiuntiva <code>tau</code> è zero nell’esercizio. Il regolatore può comunque generare coppia correggendo l’errore di posizione.</p>
+ <p><b>Ritorno al robot.</b> Ogni 5 ms <code>SetMotor</code> compila i campi e <code>pub.Write</code> pubblica il messaggio LowCmd sul topic DDS <code>rt/lowcmd</code>. Tra due inferenze il programma riutilizza lo stesso obiettivo. La coppia aggiuntiva <code>tau</code> è zero nell’esercizio. Il regolatore può comunque generare coppia correggendo l’errore di posizione.</p>
  <p>Il diagramma segue la fase di camminata del tuo esempio. I valori vengono dal replay locale, che usa una propria rampa di velocità e scambia dati in memoria. Le frecce illustrano il percorso logico, senza misurare la latenza DDS.</p>
  <a href="https://github.com/Tibe31/unitree-r1-experiments/blob/main/unitree_sdk2_python/example/r1/low_level/r1_velocity_policy_controller.py#L89-L189" target="_blank" rel="noopener">Apri r1_velocity_policy_controller.py ↗</a></details>`
  const host=root('.deployment select')
@@ -100,6 +101,10 @@ export function controlFlow(el,data,config,seek,pause,cycle){
   root('.feedbackLine span').textContent=after?'↩ Nuova lettura dopo 20 ms':'Fine replay · ultima misura'
   slider.value=i
   root('.flowTime output').textContent=fmt(f.t,2)+' s'
+  root('.flowPrev').disabled=i===0
+  root('.flowCompare').textContent=jointLabel(data.names[j])+' · '+(after?
+   'Ora '+fmt(q,3)+' rad'+(free?' · motore spento':' · bersaglio '+fmt(target,3)+' rad')+' · dopo 20 ms '+fmt(after.q[j],3)+' rad'+(free?'':' · distanza dal bersaglio di partenza '+fmt(Math.abs(target-after.q[j]),3)+' rad'):
+   'Ultima misura. Torna indietro di 20 ms per confrontare due campioni.')
   next.disabled=!after
   const skip=!neural&&selected===2
   step.textContent=(skip?'Rete esclusa':free&&selected===4?'Osserva il giunto':actions[selected])+' →'
@@ -132,6 +137,7 @@ export function controlFlow(el,data,config,seek,pause,cycle){
   cycle.advance(index,j,()=>{selected=0;seek(index+1)})
  }
  step.onclick=()=>selected===5?move():select(selected+1)
+ root('.flowPrev').onclick=()=>{stop();seek(index-1)}
  next.onclick=()=>{stop();seek(index+1)}
  slider.oninput=()=>{stop();seek(+slider.value)}
  update.start=()=>{stop();tour.onclick()}

@@ -29,15 +29,15 @@ const heading={
 }
 const jacobian={
  label:'Jacobiano in cammino',title:'Quanto del movimento del polso viene dalla base?',
- why:'Il polso avanza perché ruota il braccio oppure perché il bacino lo trasporta? A 3,70 s separa i due contributi. La freccia arancione è la componente della velocità del polso lungo X del mondo.',
+ why:'Il polso avanza perché ruota il braccio oppure perché il bacino lo trasporta? Ferma il movimento e separa i due contributi. La freccia arancione è la componente della velocità del polso lungo X del mondo.',
  path:['Posa','Jacobiano','Velocità del polso','Verifica numerica'],
  basis:'MuJoCo, traiettoria lungo1. La freccia indica velocità, con lunghezza grafica equivalente a 0,4 s a velocità costante. Il disegno segue la base, i numeri usano il mondo.',
- watch:'Lascia il tempo a 3,70 s. Allarga la finestra della differenza finita. La velocità istantanea Jv rimane invariata mentre cambia la media stimata fra le due posizioni.',
- table:[['A 3,70 s','Operazione','m/s'],['Base libera','Prime sei colonne × velocità della base','0,38856'],['Giunti','Altre 24 colonne × velocità articolari','0,08483'],['Totale','Somma dei due termini','0,47339']],
+ watch:'Mantieni fisso l’istante scelto. Allarga la finestra della differenza finita. La velocità istantanea Jv rimane invariata mentre cambia la media stimata fra le due posizioni.',
+ table:[['Esempio registrato','Operazione','m/s'],['Base libera','Prime sei colonne × velocità della base','0,38856'],['Giunti','Altre 24 colonne × velocità articolari','0,08483'],['Totale','Somma dei due termini','0,47339']],
  detail:[
  ['1 · Dal piccolo spostamento alla velocità','Dividi Δp ≈ J Δq per Δt. Nel limite ottieni ṗ = Jv. MuJoCo memorizza la posa libera con tre coordinate e quattro componenti di un quaternione, ma le velocità della base sono sei. Il Jacobiano traslazionale del polso ha 3 righe e 30 colonne. Il vettore delle posizioni ha 31 componenti.'],
  ['2 · Perché si sommano le due parti?','Una moltiplicazione matrice-vettore somma i contributi di tutte le colonne. Separare le prime sei lascia il contributo di traslazione e rotazione della base. La differenza comprende anche il busto. Chiamarla velocità del solo gomito sarebbe fuorviante.'],
- ['3 · Un controllo indipendente','A 3,70 s sottrai X a 3,68 s da X a 3,72 s e dividi per 0,04 s. Ottieni 0,46829 m/s. Con estremi 3,60 e 3,80 s trovi 0,54057 m/s. Ai bordi usiamo la finestra disponibile, più corta e asimmetrica.']
+ ['3 · Un controllo indipendente','Nel campione di esempio sottrai la posizione X di 20 ms prima da quella di 20 ms dopo e dividi per 0,04 s. Ottieni 0,46829 m/s. Con 100 ms per lato trovi 0,54057 m/s. Ai bordi usiamo la finestra disponibile, più corta e asimmetrica.']
  ],
  checks:[['Una mano ferma rispetto al busto può avere velocità nel mondo?','Sì, il movimento della base e del busto può trasportarla.'],['Perché 31 posizioni e 30 velocità?','Il quaternione unitario ha quattro componenti ma solo tre gradi di libertà.']],
  model:{start:35,guides:'Mostra velocità lungo X',controls:[['Semifinestra',['20 ms','60 ms','100 ms'],0]],keys:['Jv','Differenza finita'],unit:'m/s',
@@ -67,11 +67,11 @@ const control={
 }
 const inertia={
  label:'Inerzia e momento',title:'Il ginocchio e il resto del corpo',
- why:'Puoi stimare la coppia inerziale del ginocchio moltiplicando la sola inerzia locale per la sua accelerazione? Confrontala con la somma dei contributi di tutto il corpo a 3,70 s.',
+ why:'Puoi stimare la coppia inerziale del ginocchio moltiplicando la sola inerzia locale per la sua accelerazione? Confrontala con la somma dei contributi di tutto il corpo nello stesso istante.',
  path:['Posa','Matrice M','Accelerazioni','Bilancio'],
  basis:'Camminata MuJoCo con base libera. Dati calcolati prima dell’integrazione. Il punto verde indica il ginocchio sinistro. H è il momento angolare totale rispetto al centro di massa lungo X del mondo.',
- watch:'Osserva il cambio di segno fra il termine locale e la somma a 3,70 s. Poi osserva H mentre cambia il passo. Il modello a pendolo della prima prova trascura la sua variazione.',
- table:[['A 3,70 s','Significato','N·m'],['Mⱼⱼ aⱼ','Solo ginocchio','−3,063'],['Altri termini','Base e altri giunti','+3,272'],['Riga completa','(M a)ⱼ','+0,210']],
+ watch:'Nella tabella di esempio il termine locale è negativo e la somma positiva. Verifica se accade anche in altri istanti. Poi osserva H mentre cambia il passo. Il modello a pendolo della prima prova trascura la sua variazione.',
+ table:[['Esempio registrato','Significato','N·m'],['Mⱼⱼ aⱼ','Solo ginocchio','−3,063'],['Altri termini','Base e altri giunti','+3,272'],['Riga completa','(M a)ⱼ','+0,210']],
  detail:[
  ['1 · Leggi una riga di M','La componente j di Ma è la somma dei prodotti Mⱼₖ aₖ. Nel campione Mⱼⱼ ≈ 0,12981 kg·m². Dividendo −3,06282 per questa inerzia trovi circa −23,6 rad/s². Il ginocchio accelera anche mentre il resto del corpo modifica il bilancio.'],
  ['2 · Dove entra la gravità?','MuJoCo separa Ma dal termine di bias dinamico, che contiene gravità e termini dipendenti dalla velocità. Aggiungendo +0,98776 N·m alla riga completa trovi circa +1,19728 N·m. La somma include gli effetti risultanti di attuazione, forze passive, carichi e vincoli. Non identifica da sola la coppia del motore.'],

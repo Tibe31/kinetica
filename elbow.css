@@ -1,0 +1,23 @@
+.elbowDemo{border:1px solid #30414b;border-radius:16px;background:#0d161c;padding:clamp(12px,2vw,24px);margin:24px 0;container-type:inline-size}
+.elGrid{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;margin:14px 0}
+.elGrid svg{width:100%;max-height:250px;font-family:var(--mono)}
+.elCases,.elControls,.elMarks{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.elCases button,.elMarks button{padding:10px 12px;border:1px solid #364650;border-radius:9px;font-size:14px}
+.elCases [aria-pressed=true]{color:var(--green);border-color:currentColor}
+.elValues div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #25353e;font-size:15px}
+#overview .elValues b{color:#75dfff;font:14px var(--mono)}
+#overview .elValues div:first-child b{color:var(--green)}
+#overview .elValues div:nth-child(4) b{color:#c3a9ff}
+.elControls input{min-width:60px;flex:1;accent-color:var(--green)}
+.elControls output{font:14px var(--mono);min-width:65px;text-align:right}
+.elControls button.primary{width:100px;padding:10px 6px;white-space:nowrap}
+.elMarks{margin-top:14px}
+.elExplain{min-height:5.2em}
+@container(max-width:550px){
+ .elGrid{grid-template-columns:1fr}
+ .elGrid svg{max-height:172px}
+ .elMarks,.elCases{display:grid;grid-template-columns:1fr 1fr}
+ .elMarks button,.elCases button{padding:8px 4px;min-height:42px}
+ .elControls button.primary{width:80px;font-size:14px}
+ .elValues div{font-size:14px;padding:7px 0}
+}
