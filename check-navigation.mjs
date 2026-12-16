@@ -10,6 +10,33 @@ try{
  await page.waitForSelector('#pose option',{state:'attached'})
  for(const width of [320,390,768,1024,1366,1865]){
   await page.setViewportSize({width,height:850})
+  await page.click('nav [data-page="home"]')
+  await page.click('.introLink')
+  await page.waitForSelector('#overview')
+  assert.equal(await page.locator('.r1Part').count(),7)
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+  if(width===1366){
+   await page.click('[data-scroll="3"]')
+   await page.click('#r1Play')
+   await page.waitForSelector('[data-knee="1"][aria-pressed="true"]',{timeout:12000})
+   await page.click('#r1Play')
+   for(const step of await page.locator('[data-knee]').all()){
+    await step.click()
+    const value=await step.locator('b').textContent()
+    assert.ok((await page.innerText('.r1Step:visible')).replaceAll('\u2212','-').includes(value),value)
+   }
+   for(const link of await page.locator('.r1Links button').all()){
+    await link.click()
+    assert.ok((await page.innerText('#label')).startsWith('MODULO '+(await link.getAttribute('data-module')).padStart(2,'0')))
+    await page.click('#close')
+    assert.ok(await page.isVisible('#overview'))
+   }
+   await page.click('.r1Top')
+   await page.click('#search')
+   await page.fill('article input','guida introduttiva')
+   await page.click('#results [data-page="introduzione"]')
+   await page.waitForSelector('dialog',{state:'hidden'})
+  }
   for(const [section,target] of [['home','#hero'],['guide','#learning'],['courses','#courses']]){
    await page.click('nav [data-page="'+section+'"]')
    await page.waitForSelector(target)

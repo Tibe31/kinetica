@@ -1,3 +1,4 @@
+import {overview} from './introduction.js'
 import {reader} from './reader.js'
 import {catalogue} from './chapters.js'
 import {engineering} from './engineering.js'
@@ -155,7 +156,7 @@ function showRobot(){
  }
 }
 function page(p){
- if(['courses','home','guide','mujoco'].includes(p)||p.startsWith('tappa-')){
+ if(['courses','home','guide','mujoco','introduzione'].includes(p)||p.startsWith('tappa-')){
   go(p)
   return
  }
@@ -168,7 +169,8 @@ function page(p){
  const input=$('article input')
  input.oninput=()=>{
  const match=s=>s.toLowerCase().includes(input.value.toLowerCase().trim())
- $('#results').innerHTML=((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+(i===introId?searchText:JSON.stringify(learning[i]?[learning[i],engineering[i]]:[introductions[i],observations[i],studies[i],units[i],depth[i],drills[i]]))))))+(p==='search'?practices.map(([title,desc],i)=>match(title+' '+desc)?'<button class="item" data-practice="'+i+'">Laboratorio · '+title+' →</button>':'').join('')+searchCards(input.value):'')+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
+ const introResult=p==='search'&&input.value.trim()&&match($('#overview').textContent)
+ $('#results').innerHTML=(introResult?'<button class="item" data-page="introduzione">Unitree R1 · Guida introduttiva →</button>':'')+((p==='terms'?'':list(ids.filter(i=>match(meta[i].join(' ')+(i===introId?searchText:JSON.stringify(learning[i]?[learning[i],engineering[i]]:[introductions[i],observations[i],studies[i],units[i],depth[i],drills[i]]))))))+(p==='search'?practices.map(([title,desc],i)=>match(title+' '+desc)?'<button class="item" data-practice="'+i+'">Laboratorio · '+title+' →</button>':'').join('')+searchCards(input.value):'')+Object.entries(terms).filter(t=>match(t.join(' '))).map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join(''))||'<p>Nessun risultato.</p>'
  }
  input.oninput();input.focus()
  }
@@ -198,6 +200,7 @@ document.onkeydown=e=>{if(e.key==='/'&&!dialog.open){e.preventDefault();page('se
 import './studio.css'
 
 
+const showOverview=overview($('#overview'),number=>lesson(ids[number]))
 guide()
 let pendingLab
 async function connectLab(path){
@@ -235,13 +238,15 @@ function route(){
  const guided=!!stage||path==='studente'
  const physical=/^(mujoco|prova-[1-7](?:-si|-no)?)$/.test(path)
  const courses=path==='courses'
+ const introPage=path==='introduzione'
  if(dialog.open)dialog.close()
  if(!physical)edit?.home()
  const offlineLab=physical&&location.protocol==='file:'
  $('#connectLab').hidden=!offlineLab
- $('#hero').hidden=guided||courses||offlineLab
+ $('#hero').hidden=guided||courses||offlineLab||introPage
  $('#learning').hidden=!guided
- $('#courses').hidden=guided||physical
+ $('#courses').hidden=guided||physical||introPage
+ showOverview(introPage)
  $('#all').hidden=courses
  if(expanded!==courses){expanded=courses;render()}
  document.querySelectorAll('nav button').forEach(button=>{
@@ -250,7 +255,7 @@ function route(){
   if(active)button.setAttribute('aria-current','page')
   else button.removeAttribute('aria-current')
  })
- document.title=(guided?'Percorso guidato':courses?'Moduli':physical?'MuJoCo':'Unitree R1 EDU')+' · Kinetica'
+ document.title=(introPage?'Guida introduttiva':guided?'Percorso guidato':courses?'Moduli':physical?'MuJoCo':'Unitree R1 EDU')+' · Kinetica'
  if(guided){
   chapter(stage?+stage[1]-1:4)
   if(path==='studente')$('#story').open=true
