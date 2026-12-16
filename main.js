@@ -83,11 +83,6 @@ function render(){
  $('#progress span').textContent=Math.round(done.length/ids.length*100)+'%'
  $('#progress').setAttribute('aria-label','Quiz superati '+done.length+' di 24. Apri i progressi')
  $('#areaBar').hidden=!expanded
- $('#courseMission').hidden=!expanded
- $('#courseMission p').textContent=mission
- const selectedChapter=chapterIndex.value==='all'?1:Number(chapterIndex.value)-1
- const sample=chapters[selectedChapter][1][1]
- $('.courseNote').textContent='Ogni capitolo termina con una sfida. '+moduleCode(sample)+' indica il secondo modulo del capitolo '+pad(selectedChapter+1)+'.'
  $('#chapterPreview').hidden=expanded
  $('#cards').hidden=!expanded
  $('#chapterPreview').innerHTML=chapters.map(([name,group],index)=>{

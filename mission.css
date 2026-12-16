@@ -4,8 +4,7 @@
 #hero .shortcuts button{font-size:14px;color:#a8e3fc;background:none;border:none;padding:6px 0;min-height:36px;width:auto;margin:0}
 #hero .shortcuts button:hover,.trialLink:hover{color:white}
 .sectionMenu{display:none}
-.courseNote{color:#adc3d0;font-size:15px}
-#areaBar[hidden]~.courseNote,#areaBar[hidden]~.trialLink{display:none}
+#areaBar[hidden]~.trialLink{display:none}
 #cards .card h3{line-height:1.16}
 #cards .card .row{font-size:13px;color:var(--c)}
 #cards .art{pointer-events:none;max-height:48px;top:3px}
@@ -54,9 +53,6 @@
 }
 @media(prefers-reduced-motion:no-preference){.nodeGrid button[aria-pressed=true]{animation:appear .24s ease-out}}
 
-#courseMission{border-left:2px solid #65dcff;padding:8px 18px;background:linear-gradient(90deg,#1132437a,transparent);margin:14px 0}
-#courseMission p{max-width:79ch;color:#cfdee5;line-height:1.55;margin:5px 0}
-#courseMission small{color:#65dcff}
 .keywords{display:flex;flex-wrap:wrap;gap:6px}
 .keywords button{font:13px var(--mono);padding:6px 9px;border-radius:6px;background:#1f3540;color:#9be2ff}
 .keywords button[aria-expanded=true]{color:#10210d;background:var(--green)}
