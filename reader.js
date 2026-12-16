@@ -1,6 +1,6 @@
 const labels=['Comprendi','Sperimenta','Approfondisci','Verifica']
 
-export function reader(dialog,article){
+export function reader(dialog,article,part,position,remember){
  const outline=dialog.querySelector('#outline'),picker=dialog.querySelector('#sectionPicker')
  const body=article.querySelector('#lessonTopics')
  const rail=document.createElement('div')
@@ -18,6 +18,7 @@ export function reader(dialog,article){
  const groups=[[],[],[],[]]
  let section=0
  for(const el of body.children){
+  if(el.dataset.track){groups[+el.dataset.track].push(el);continue}
   if(el.tagName==='H3')section=el.textContent.startsWith('02 · Stessa posa')?1:0
   if(el.matches('.reading,#codeTopic,.technical'))section=2
   const part=el.matches('.inlineLab,.labSeries,.practiceEntry,.archLab')?1:
@@ -26,10 +27,11 @@ export function reader(dialog,article){
  }
  let quiz=false
  for(const el of article.children){
-  if(el===next||el===body||el.matches('#save,h2'))continue
+  if(el===next||el===body||el.matches('#save,h2,.subject,.inlineGraph'))continue
   if(el.tagName==='SMALL')quiz=true
   groups[quiz?3:el.matches('#lab,.demoLink')?1:el.id==='codeTopic'?2:0].push(el)
  }
+ for(const h of body.querySelectorAll(':scope > h3'))if(!h.children.length)h.textContent=h.textContent.replace(/^\d+ · /,'')
  const jump=article.querySelector('.labJump')
  if(jump)jump.remove()
  const indexTargets=[]
@@ -39,6 +41,8 @@ export function reader(dialog,article){
   indexTargets.length=0
   const items=[[article.querySelector('h2'),labels[part]]]
   for(const el of groups[part]){
+   if(el.dataset.track)continue
+   if(el.matches('.controllerReading'))for(const h of el.querySelectorAll('h3,h4'))if(h.textContent.includes('DDS'))items.push([h,h.textContent])
    if(el.tagName==='H3')items.push([el,el.textContent])
    if(el.matches('.inlineLab,.labSeries,.controllerReading,#lab'))for(const h of el.querySelectorAll(':scope > h3'))items.push([h,h.textContent])
    if(el.matches('.reading,#codeTopic,.practiceEntry,.technical'))items.push([el,el.querySelector('summary')?.textContent&& !el.matches('.reading')?el.querySelector('summary').textContent:'Schede tecniche'])
@@ -58,7 +62,10 @@ export function reader(dialog,article){
    const el=indexTargets[i].target
    if(el.matches('details'))el.open=true
    if(!i)dialog.scrollTop=0
-   else el.scrollIntoView({block:'start'})
+   else{
+    const top=rail.parentNode.getBoundingClientRect().bottom
+    dialog.scrollTop+=el.getBoundingClientRect().top-top-12
+   }
    el.tabIndex=-1;el.focus({preventScroll:true})
   }
   picker.onchange=()=>goTo(picker.selectedIndex)
@@ -71,6 +78,7 @@ export function reader(dialog,article){
    else button.removeAttribute('aria-current')
   }
   picker.selectedIndex=active
+  remember(+dialog.dataset.part,active)
  }
  function show(part){
   groups.forEach((els,i)=>els.forEach(el=>el.hidden=i!==part))
@@ -86,5 +94,6 @@ export function reader(dialog,article){
  }
  steps.forEach((btn,i)=>btn.onclick=()=>show(i))
  dialog.onscroll=sync
- show(0)
+ show(part)
+ if(position&&indexTargets[position])indexTargets[position].button.click()
 }

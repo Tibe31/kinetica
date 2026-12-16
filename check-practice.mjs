@@ -26,6 +26,7 @@ try{
  page.setDefaultTimeout(6000)
  await page.goto(new URL('./Kinetica.html',import.meta.url).href)
  const click=s=>page.click(s)
+ await click('#labToggle');await click('[data-page=esercizi]')
  const show=i=>click('#workshops [data-practice="'+i+'"]')
  const fits=async()=>assert.ok(await page.evaluate(()=>document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth+1))
  for(const width of [1280,320]){

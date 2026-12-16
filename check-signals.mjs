@@ -12,7 +12,7 @@ try{
  const jump=label=>page.getByRole('button',{name:label,exact:true}).click()
  for(const width of [1366,320]){
   await page.setViewportSize({width,height:850})
-  await page.click('#launch')
+  await page.click('#explore');await page.click('#launch')
 
   const change=(index,v)=>page.locator('#console label input').nth(index).fill(String(v))
   for(const id of [0,1,2,4,5,6]){
@@ -112,11 +112,14 @@ try{
   assert.match(await numbers(),/94,0°.*94,0°.*0 ms/s)
   await jump('Approfondisci')
   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  const before=await page.inputValue('#seek')
   await page.click('#learn')
-  assert.match(await page.innerText('article h2'),/Diagnostica/)
+  assert.match(await page.innerText('article .subject'),/Diagnostica/)
   await page.click('#close')
+  await page.waitForFunction(()=>!location.hash.startsWith('#modulo-'))
+  assert.equal(await page.inputValue('#seek'),before)
   await page.click('#leave')
-  assert.ok(await page.isVisible('#launch'))
+  assert.ok(await page.isVisible('#explore'))
   console.log(width,'OK')
  }
  assert.deepEqual(errors,[])

@@ -1,3 +1,4 @@
+import {moduleCode} from './mission.js'
 const mit='https://underactuated.mit.edu/'
 const control=['MIT · Regolatore quadratico lineare',mit+'lqr.html']
 const ik=['Modern Robotics · Cinematica inversa','https://modernrobotics.northwestern.edu/nu-gm-book-resource/6-2-numerical-inverse-kinematics-part-1-of-2/']
@@ -110,7 +111,7 @@ export const advanced={
  'Come separare gli errori','Registra separatamente errore di localizzazione, distanza alla chiusura e altezza raggiunta dopo il sollevamento. Se il polso raggiunge il punto sbagliato controlla la trasformazione camera-base prima di cambiare i guadagni.']
  ],
  lab:{title:'Prova una presa virtuale',why:'Riporta il tempo a zero e avvia. A 1,30 s verifica la distanza. Ripeti con l’oggetto 30 cm più avanti.',
- path:['Posizione nota','IK','Test di vicinanza','Sollevamento'],basis:'Stessa cinematica del modulo 17. Sfera agganciata per regola geometrica se il centro dista meno di 1,5 cm. Nessuna pinza, visione o forza di contatto simulata.',
+ path:['Posizione nota','IK','Test di vicinanza','Sollevamento'],basis:'Stessa cinematica del modulo '+moduleCode(17)+'. Sfera agganciata per regola geometrica se il centro dista meno di 1,5 cm. Nessuna pinza, visione o forza di contatto simulata.',
  watch:'Se la sfera rimane ferma durante la salita, controlla il residuo a 1,30 s. La verifica avviene una sola volta.',
  table:[['Istante','Verifica','Conseguenza'],['0 s','Posa iniziale','Inizio avvicinamento'],['1,30 s','Distanza < 15 mm','Aggancio virtuale'],['2 s','Quota finale','Esito sollevamento']],
  detail:[['Aggancio ideale','Quando il criterio è soddisfatto il centro della sfera viene portato sul polso. Il piccolo salto possibile è dovuto a questa semplificazione.']],

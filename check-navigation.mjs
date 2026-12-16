@@ -11,6 +11,19 @@ try{
  for(const width of [320,390,768,1024,1366,1865]){
   await page.setViewportSize({width,height:850})
   await page.click('nav [data-page="home"]')
+  await page.waitForSelector('#chapterPreview button')
+  assert.equal(await page.locator('nav button').count(),4)
+  assert.equal(await page.locator('#chapterPreview button:visible').count(),6)
+  assert.equal(await page.locator('.homeChoices button:visible').count(),2)
+  assert.ok(await page.isHidden('#workshops'))
+  for(const opener of ['#labToggle','#explore']){
+   await page.click(opener)
+   await page.waitForSelector('#labMenu:popover-open')
+   assert.equal(await page.locator('#labMenu button:visible').count(),4)
+   await page.waitForFunction(()=>{const box=document.querySelector('#labMenu').getBoundingClientRect();return box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight})
+   await page.keyboard.press('Escape')
+   await page.waitForSelector('#labMenu',{state:'hidden'})
+  }
   await page.click('.introLink')
   await page.waitForSelector('#overview')
   assert.equal(await page.locator('.r1Part').count(),7)
@@ -67,7 +80,9 @@ try{
    }
    for(const link of await page.locator('.r1Links button').all()){
     await link.click()
-    assert.ok((await page.innerText('#label')).startsWith('MODULO '+(await link.getAttribute('data-module')).padStart(2,'0')))
+    const code=(await link.textContent()).split(' ')[0]
+    assert.match(code,/^[1-6]\.\d+$/)
+    assert.ok((await page.textContent('#label')).startsWith('MODULO '+code+' ·'))
     await page.click('#close')
     assert.ok(await page.isVisible('#overview'))
    }
@@ -78,9 +93,10 @@ try{
    await page.waitForSelector('dialog',{state:'hidden'})
   }
   for(const [section,target] of [['home','#hero'],['guide','#learning'],['courses','#courses']]){
-   await page.click('nav [data-page="'+section+'"]')
+   if(section==='guide'){await page.click('#labToggle');await page.click('#start')}
+   else await page.click('nav [data-page="'+section+'"]')
    await page.waitForSelector(target)
-   await page.waitForSelector('nav [data-page="'+section+'"][aria-current="page"]')
+   await page.waitForSelector('nav [data-page="'+(section==='guide'?'labs':section)+'"][aria-current="page"]')
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)
    assert.ok(overflow<=0,section+' at '+width+'px overflows by '+overflow)
    if(section==='guide'){

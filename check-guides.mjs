@@ -38,7 +38,7 @@ try{
  await page.click('.apply')
  assert.match(await page.innerText('.delayResult'),/66 − 21 = 45 ms/)
  await page.click('#leave')
- await page.click('#start')
+ await page.click('#labToggle');await page.click('#start')
  for(let j=0;j<7;j++){
   await page.click('#road [data-step="'+j+'"]')
   await page.click('.prediction summary')

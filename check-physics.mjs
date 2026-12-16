@@ -110,7 +110,7 @@ try {
  await page.waitForSelector('.intro')
  assert.ok(await page.isHidden('#trace'))
  assert.ok(!page.url().includes('#mujoco'))
- await page.click('#start')
+ await page.click('#labToggle');await page.click('#start')
  await page.click('[data-step="3"]')
  await page.waitForURL(/tappa-4$/)
  await page.click('#chapter .pathDeep > summary');await page.click('#chapter .technical summary')

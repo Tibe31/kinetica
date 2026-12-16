@@ -1,3 +1,4 @@
+import {moduleCode} from './mission.js'
 import {openJourney} from './journey.js'
 import {explainStep,jointLabel,slots} from './flow-lesson.js'
 import {model} from './flow-models.js'
@@ -114,7 +115,8 @@ export function controlFlow(el,data,config,seek,pause,cycle){
   const link=root('.flowLessonLink')
   link.hidden=selected!==1&&!(selected===2&&neural)&&!(selected===3&&data.mode==='expert')
   link.dataset.id=selected===1?'3':selected===2?'8':'10'
-  link.textContent=selected===1?'Modulo 4 · Segui un messaggio DDS →':selected===2?'Modulo 00 · Chi decide dove andare? →':'Modulo 07 · Dentro la rete del maestro →'
+  const number=selected===1?4:selected===2?0:7
+  link.textContent='Modulo '+moduleCode(number)+' · '+(selected===1?'Segui un messaggio DDS':selected===2?'Chi decide dove andare?':'Dentro la rete del maestro')+' →'
  }
  const math=root('.flowMath')
  root('.flowLessonLink').onclick=()=>select(selected)

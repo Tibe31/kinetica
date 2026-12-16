@@ -101,3 +101,5 @@ dialog.modulePage{width:100%;margin:0;border:0;overflow-y:auto;--edge:max(4vw,(1
  .modulePage article .row{flex-wrap:wrap;gap:8px}
  .modulePage #save{margin-top:2px;font-size:13px}
 }
+
+@media(max-width:600px){.modulePage .chapterName{display:none}}

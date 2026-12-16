@@ -56,7 +56,7 @@ export function enhance(i,launch){
   }
  }
  body.insertAdjacentHTML('beforeend',reading([[7],[8],[9],[10],[11],[15],[2],[14]][i])+
-  '<p>'+observations[i]+'</p><button id="toChapter" class="on">Percorso guidato · Tappa '+(bridges[i]+1)+' →</button>')
+  '<p>'+observations[i]+'</p><button id="toChapter" class="on">Esperimenti guidati · Tappa '+(bridges[i]+1)+' →</button>')
  article.querySelector('#toChapter').onclick=()=>{
   document.querySelector('dialog').close()
   go('tappa-'+(bridges[i]+1))

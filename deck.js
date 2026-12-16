@@ -106,7 +106,6 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   if(!active)return
   clearGuide()
   active=playing=false;panel.hidden=true;$('.intro').hidden=false
-  $('#launch').hidden=false
   view.classList.remove('simulating');neutral();expand(fraction);pinsVisible()
  }
  function launch(i,play=false,values){
@@ -115,7 +114,6 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   hideInfo();mode=i;active=true;playing=false;time=0
   neutral();pose.hidden=true;$('#tools').children[3].classList.remove('on')
   panel.hidden=false;$('.intro').hidden=true;view.classList.add('simulating')
-  $('#launch').hidden=true
   pinsVisible()
   const [title,params,note]=demos[i]
   const guided=i===3||i===7
@@ -131,7 +129,7 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   $('#readout').setAttribute('aria-live','off')
   guide=(guided?signalPanel:motionPanel)({panel,mode,values,overlay,machine,limits,set,reset,seek})
   if(guided)$('#learn').textContent=i===3?'Come viaggiano i dati ↗':'Come leggere i log ↗'
-  $('#leave').onclick=exit
+  $('#leave').onclick=()=>{exit();if(location.hash==='#lab3d')location.hash='home'}
   $('#learn').onclick=()=>{pause();lesson(mode)}
   $('#send').onclick=()=>{
    if(playing)pause()
@@ -151,8 +149,6 @@ export function deck({hideInfo,scene,root,nodes,joints,update,resize,lesson,pose
   if(play)begin();else run()
   expand(fraction)
  }
- $('#launch').onclick=()=>launch(2,true)
- $('#launch').disabled=false
  const physics=physicsLab({root,ground,scene,joints,update,reset,exit,pose,neutral,hideInfo,collapse(){separate(0);fraction=0;expand(0);pinsVisible()}})
  expand(0)
  return {

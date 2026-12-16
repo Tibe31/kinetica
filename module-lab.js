@@ -44,6 +44,7 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i],host){
  </div>
  <div class="labSettings">${exp.controls.map(ctrl).join('')}<div class="labPlot"></div>
  <div class="labKey"></div></div></div>
+ ${i===16?'<button class="outline difference" aria-pressed="false">Isola lo scarto</button><div class="errorBand" hidden><div><i></i></div><b></b><p>Lo zero centrale indica la posa simulata. A destra la stima è in anticipo, a sinistra è indietro. Quale misura indipendente può correggere la deriva?</p></div>':''}
  <div class="labNumbers"></div><div class="labNote"></div>
  ${i===22?'<div class="signalStops ppoStops"><button data-frame="0">Prima scelta</button><button data-frame="50">Dopo 10 mosse</button><button data-frame="55">Dopo 11 mosse</button><button data-frame="100">Fine prova</button></div>':''}
  <div class="labTransport">
@@ -86,6 +87,14 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i],host){
   $('.labNote').textContent=f.note??''
   $('.labNumbers').innerHTML=f.values.map(v=>'<span>'+v+'</span>').join('')
   $('.labCursor').setAttribute('transform','translate('+(56+k*3.66)+' 0)')
+  const delta=$('.errorBand')
+  if(delta){
+   const angular=f.yawError!=null
+   const gap=angular?f.yawError*180/Math.PI:100*f.ghost
+   const extent=Math.max(1,...frames.map(row=>Math.abs(angular?row.yawError*180/Math.PI:100*row.ghost)))
+   delta.querySelector('i').style.left=(50+48*gap/extent)+'%'
+   delta.querySelector('b').textContent='Stima − simulazione = '+fmt(gap)+(angular?'°':' cm')+' · scala ±'+fmt(extent)+(angular?'°':' cm')
+  }
   const legend=f.legend??exp
   $('.labKey').innerHTML=legend.keys.map((name,j)=>'<span style="color:'+palette[j]+'">'+name+' '+fmt(f.plot[j],legend.unit==='rad'?4:2)+' '+legend.unit+'</span>').join('')
   $('.labTransport output').textContent=fmt(f.t)+' s'
@@ -125,6 +134,19 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i],host){
  if(i===22)$('.ppoStops').onclick=e=>{
   if(e.target.dataset.frame){pause();k=+e.target.dataset.frame;draw()}
  }
+ if(i===16){
+  const button=$('.difference')
+  button.onclick=()=>{
+   const on=button.getAttribute('aria-pressed')!=='true'
+   button.setAttribute('aria-pressed',String(on))
+   button.textContent=on?'Mostra i due R1':'Isola lo scarto'
+   $('.errorBand').hidden=!on
+   $('.labFrame').hidden=on
+   $('.labNumbers').hidden=on
+   $('.labPanels').classList.toggle('onlyError',on)
+   window.dispatchEvent(new Event('resize'))
+  }
+ }
  guide.onchange=draw
  seek.oninput=()=>{pause();k=+seek.value;draw()}
  step.onclick=()=>{pause();k=Math.min(k+1,100);draw()}
@@ -143,6 +165,7 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i],host){
   guide.checked=true
  }
  $('.labReset').onclick=()=>{
+  if($('.difference')?.getAttribute('aria-pressed')==='true')$('.difference').click()
   pause();restore();k=0;compute();scene?.reset(frames,true);draw()
  }
  compute()

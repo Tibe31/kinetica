@@ -1,3 +1,4 @@
+import {moduleCode} from './mission.js'
 import {engineering,labSeries} from './engineering.js'
 import {advanced} from './advanced.js'
 import {advancedModels} from './advanced-models.js'
@@ -66,7 +67,7 @@ export const learning={
  ['Come modifica la scelta PPO?','Supponi che l’actor scegliesse una flessione ampia nel 50% dei casi. Una rete candidata la propone nel 75%. Per quella scelta il rapporto fra probabilità nuova e precedente è 1,5. Se il vantaggio è +2, il prodotto vale 3. Con margine 0,2, PPO-Clip riconosce a quel campione al massimo 1,2 × 2 = 2,4.',
  'Perché si prende il minimo?','Il policy gradient pesa il gradiente di log π(a|s) con il vantaggio. PPO riusa un lotto recente confrontando la nuova policy con quella che ha raccolto i dati. Massimizza in media il minore fra rA e clip(r, 0,8, 1,2)A. Con A negativo e r = 1,5 il minimo è −3. Aumentare una scelta sfavorevole resta penalizzato. Per azioni continue r è un rapporto di densità.'],
  ['Quando usare un algoritmo diverso?','Con tante simulazioni parallele puoi raccogliere esperienza fresca per PPO. Se raccogliere nuove transizioni costa, algoritmi off-policy come SAC e TD3 possono riusare esperienze di policy precedenti da una memoria. Cambiano anche le quantità che il critic deve stimare.',
- 'Che cosa significa off-policy?','DQN stima Q per scelte discrete. Discretizzare 24 giunti con tre opzioni ciascuno darebbe 3²⁴ combinazioni. TD3 usa un actor deterministico e due stime Q per azioni continue. SAC ottimizza anche l’entropia, favorendo una distribuzione di scelte meno concentrata. Off-policy permette il riuso dei dati anche mentre se ne raccolgono altri. Nel modulo 11 fermeremo del tutto la raccolta.']
+ 'Che cosa significa off-policy?','DQN stima Q per scelte discrete. Discretizzare 24 giunti con tre opzioni ciascuno darebbe 3²⁴ combinazioni. TD3 usa un actor deterministico e due stime Q per azioni continue. SAC ottimizza anche l’entropia, favorendo una distribuzione di scelte meno concentrata. Off-policy permette il riuso dei dati anche mentre se ne raccolgono altri. Nel modulo '+moduleCode(11)+' fermeremo del tutto la raccolta.']
  ],
  lab:{title:'Una scelta tra due gesti',why:'L’actor sceglie il gesto ampio se l’estrazione u è inferiore alla probabilità proposta. Tieni u a 65 e sposta la probabilità da 50 a 75. Il grafico confronta due scelte con lo stesso sorteggio.',
  path:['Scelta registrata','Vantaggio','Rapporto','Obiettivo PPO'],basis:synthetic+' Le cifre valutano sempre il campione «gesto ampio». Il braccio mostra una nuova estrazione, senza addestrare PPO.',

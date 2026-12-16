@@ -1,3 +1,4 @@
+import {moduleCode} from './mission.js'
 import data from './architecture.json'
 import source from './physics/architecture.py?raw'
 import {jointLabel} from './flow-lesson.js'
@@ -81,12 +82,12 @@ cmd = [0.45, 0, 0]</pre>
 <p>Durante il training per rinforzo il simulatore assegna comandi diversi. La policy sceglie le azioni e il simulatore misura la velocità risultante. Se il robot deve avanzare a 0,45 m/s ma raggiunge solo 0,25 m/s, lo scarto è 0,20 m/s. Una funzione di ricompensa può trasformare lo scarto in punti.</p>
 <label>Velocità ottenuta <b class="rewardSpeed"></b><input type="range" min="-0.5" max="1" step="0.05" value="0.25" class="rewardInput"></label>
 <pre class="rewardResult"></pre>
-<p>Questo esempio usa una sola dimensione e una tolleranza scelta per la lezione. Un punteggio alto su questo termine indica che la velocità si avvicina alla richiesta. Un robot che cade in avanti potrebbe ottenere lo stesso punteggio per un istante. Il compito completo valuta anche altre conseguenze nel tempo. Nel modulo 09 vedrai come PPO usa l’esperienza per modificare i pesi.</p>
+<p>Questo esempio usa una sola dimensione e una tolleranza scelta per la lezione. Un punteggio alto su questo termine indica che la velocità si avvicina alla richiesta. Un robot che cade in avanti potrebbe ottenere lo stesso punteggio per un istante. Il compito completo valuta anche altre conseguenze nel tempo. Nel modulo ${moduleCode(9)} vedrai come PPO usa l’esperienza per modificare i pesi.</p>
 <p>Nel replay i pesi sono fissi. Cambiare il comando fa eseguire un calcolo diverso con gli stessi pesi. Nessun aggiornamento della rete è necessario per passare da una richiesta all’altra.</p></details></section>
 <details id="codeTopic" class="topic"><summary>Codice Python delle quattro prove</summary>
 <p>Le prime sei posizioni contengono le velocità di rotazione e la direzione della gravità. La scrittura x[6:9] sostituisce le tre velocità richieste, lasciando intatti gli altri 80 valori. Tutte le richieste hanno ampiezza sufficiente a mantenere attiva la fase del passo.</p>
 <p>Con l’ambiente Python locale e la policy lungo1, esegui <code>python -m physics.architecture</code> dalla radice di Kinetica. Lo script controlla l’uguaglianza degli altri ingressi e rigenera i dati della lezione. Per aggiornare anche la copia offline serve una nuova build.</p><pre></pre></details>
-<p>Ora hai visto da dove arriva il comando. Nel primo modulo lo seguiremo fino a un solo giunto per capire cosa significa chiedere a un motore di raggiungere un angolo.</p>`
+<p>Ora hai visto da dove arriva il comando. Nel modulo successivo lo seguiremo fino a un solo giunto per capire cosa significa chiedere a un motore di raggiungere un angolo.</p>`
 
 export const searchText=markup.replace(/<[^>]*>/g,' ')
 

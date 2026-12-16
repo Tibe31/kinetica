@@ -29,16 +29,22 @@ try{
  const errors=[]
  page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)})
  await page.goto(new URL('./Kinetica.html#courses',import.meta.url).href)
- await page.selectOption('#courseArea','3')
- assert.equal(await page.locator('#cards button:visible').count(),2)
- await page.click('#areaBar button')
+ await page.selectOption('#chapterIndex','3')
+ await page.waitForSelector('#cards [data-id="16"]')
+ await page.waitForFunction(()=>document.querySelectorAll('#cards button').length===4)
+ assert.equal(await page.locator('#cards button:visible').count(),4)
+ await page.selectOption('#chapterIndex','all')
  for(let n=16;n<=23;n++){
+  await page.click('#cards [data-id="'+n+'"]')
   await page.click('.labJump')
   await page.waitForSelector('.labStage canvas')
   await page.fill('.labSeek','100')
   if(n===16){
    await page.locator('.labSettings input').nth(1).fill('0')
    assert.match(await page.innerText('.labNumbers'),/36,0 cm/)
+   await page.click('.difference')
+   assert.match(await page.innerText('.errorBand b'),/36,00 cm/)
+   await page.click('.difference')
    await page.locator('.labBoard').screenshot({path:'.local/estimate.png'})
    await page.selectOption('.labSettings select',{index:2})
    assert.match(await page.innerText('.labNote'),/innovazione/)
@@ -120,7 +126,7 @@ try{
   await page.setViewportSize({width:320,height:820})
   assert.ok(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   await page.setViewportSize({width:1440,height:940})
-  if(n<23){await page.click('.lessonRail button[data-part="3"]');await page.click('#next button')}
+  await page.click('#close')
   console.log(n,'OK')
  }
  assert.deepEqual(errors,[])

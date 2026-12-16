@@ -1,8 +1,14 @@
 <!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Kinetica • Unitree R1 EDU</title>
 <link rel="stylesheet" href="/style.css">
 <header><div class="wrap"><strong><svg width="36" height="32" viewBox="0 0 36 32" fill="currentColor"><path d="M0 29 10 3h7L7 29zm11 0 5-13L28 3h8L22 18l9 11h-9l-6-8-3 8z"/></svg>Kinetica</strong>
-<nav><button class="active" data-page="home"><i data-lucide="compass"></i>Home</button><button data-page="guide"><i data-lucide="route"></i>Percorso</button><button data-page="courses"><i data-lucide="layers"></i>Moduli</button><button data-page="mujoco"><i data-lucide="activity"></i>MuJoCo</button><button data-page="terms"><i data-lucide="book-open"></i>Glossario</button></nav>
-<button id="search" data-page="search" aria-label="Cerca"><i data-lucide="search"></i><span>Cerca nella guida</span><kbd>/</kbd></button><button data-page="saved" title="Salvati"><i data-lucide="bookmark"></i></button><button id="progress" title="Quiz dei moduli completati" data-page="progress"><i data-lucide="graduation-cap"></i><span></span></button></div></header>
+<nav><button class="active" data-page="home"><i data-lucide="compass"></i>Home</button><button data-page="courses"><i data-lucide="layers"></i>Corso</button><button id="labToggle" data-page="labs" popovertarget="labMenu"><i data-lucide="activity"></i>Laboratori <span aria-hidden="true">⌄</span></button><button data-page="terms"><i data-lucide="book-open"></i>Glossario</button></nav>
+<button id="search" data-page="search" aria-label="Cerca"><i data-lucide="search"></i><span>Cerca nella guida</span><kbd>/</kbd></button><button data-page="saved" title="Salvati"><i data-lucide="bookmark"></i></button><button id="progress" title="Quiz superati" data-page="progress"><i data-lucide="graduation-cap"></i><span></span></button></div></header>
+<div id="labMenu" popover aria-label="Laboratori">
+ <button data-page="lab3d" id="launch"><i data-lucide="rotate-3d"></i><b>LAB 3D</b><span>Esplora giunti, sensori e comandi</span></button>
+ <button data-page="mujoco"><i data-lucide="activity"></i><b>MuJoCo</b><span>Simula la fisica e confronta le policy</span></button>
+ <button data-page="guide" id="start"><i data-lucide="route"></i><b>Esperimenti guidati</b><span>Segui sette prove in MuJoCo</span></button>
+ <button data-page="esercizi"><i data-lucide="graduation-cap"></i><b>Esercizi interattivi</b><span>Prova i calcoli e diagnostica un guasto</span></button>
+</div>
 <main class="wrap">
 <section id="connectLab" hidden>
  <small>MUJOCO · LABORATORIO LOCALE</small>
@@ -17,19 +23,17 @@
 <section id="hero">
 <div class="intro"><small><b></b> PHYSICAL AI &nbsp; / &nbsp; GUIDA INTERATTIVA</small>
 <h1>Unitree R1 <em>EDU</em></h1>
-<p>Come fa R1 a camminare senza cadere? <button class="introLink" data-page="introduzione">Leggi la guida introduttiva →</button></p>
-<div id="stats"></div>
+<p>Scopri come un robot percepisce, decide, impara e si muove.</p>
 <div class="homeChoices">
-<button id="start" data-page="guide" aria-controls="learning"><b>Percorso guidato</b><span>Inizia con 7 esperimenti in MuJoCo</span></button>
-<button data-page="courses"><b>Corso completo</b><span>Studia 24 moduli in 6 capitoli</span></button>
-<button id="launch" disabled><b>LAB 3D</b><span>Esplora 8 simulazioni interattive</span></button>
-</div></div>
+<button id="entry" class="introLink" data-page="introduzione"><b>Inizia il corso</b><span hidden></span></button>
+<button id="explore" popovertarget="labMenu"><b>Esplora i laboratori</b></button>
+</div><div class="shortcuts"><button data-page="atlas">Mappa dell’architettura ↗</button><button id="review" hidden data-page="introduzione">Guida introduttiva</button></div></div>
 <div id="dynamics" hidden></div><div id="console" hidden></div><div id="view"><div id="grid"></div><div class="floor"></div><div id="status">Caricamento 3D…</div>
 <div id="stage"></div><div id="pins"></div>
 <div id="tools"></div><div class="hint"><i data-lucide="rotate-3d"></i>Ruota o tocca una parte</div>
 <div id="legend" hidden><span>● Sensori URDF</span><span>● Assi motore</span><span>● Batteria e scheda</span><br>Motori ed elettronica schematici</div><div id="pose" hidden></div></div><div id="strip"><button data-page="spec"><i data-lucide="file-text"></i>Scheda tecnica</button><button id="assemble">Scomponi</button><input id="split" type="range" min="0" max="100" value="0" aria-label="Scomposizione del robot"><output id="amount">0%</output></div>
 </section>
-<section id="overview" hidden></section><section id="trace" hidden></section><section id="learning" hidden></section><section id="courses"><div class="row"><h2>Moduli di apprendimento</h2><button id="all" data-page="courses">Tutti i moduli <i data-lucide="arrow-right"></i></button></div><div id="areaBar" hidden><label>Esplora per area <select id="courseArea"><option value="all">Tutti i moduli</option></select></label><button data-id="16">Due R1 a confronto · Prova la stima 3D →</button></div><div id="cards"></div><section id="workshops"><h2>Laboratori interattivi</h2><div></div></section></section>
+<section id="overview" hidden></section><section id="trace" hidden></section><section id="learning" hidden></section><section id="courses"><div class="row"><h2>Corso di Physical AI</h2><button id="all" data-page="courses">Tutti i moduli <i data-lucide="arrow-right"></i></button></div><div id="areaBar" hidden><label>Vai al capitolo <select id="chapterIndex"><option value="all">Tutti i capitoli</option></select></label><button data-page="atlas">Mappa dell’architettura ↗</button></div><div id="courseMission" hidden><small>MISSIONE · DALLA PORTA ALLA PRESA</small><p></p></div><p class="courseNote"></p><div id="chapterPreview"></div><div id="cards"></div><a class="trialLink" href="#sfida-7">Diagnosi finale · Confronta due camminate →</a></section><section id="workshops" hidden><h2>Esercizi interattivi</h2><div></div></section>
 <footer> Kinetica &nbsp; / &nbsp; Guida indipendente <button data-page="sources">Fonti e licenze ↗</button></footer>
 </main><dialog aria-labelledby="label"><div class="bar"><small id="label"></small><select id="sectionPicker" aria-label="Vai alla sezione del modulo"></select><button title="Chiudi" aria-label="Chiudi" id="close"><i data-lucide="x"></i></button></div><div class="reader"><aside id="outline" aria-label="Indice del modulo"></aside><article></article></div></dialog>
 <script type="module" src="/main.js"></script></html>

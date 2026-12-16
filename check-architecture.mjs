@@ -46,7 +46,7 @@ try{
  await page.click('.lessonRail button[data-part="3"]')
  await page.locator('#quiz button').nth(1).click()
  await page.click('#next button')
- assert.match(await page.innerText('article h2'),/Anatomia/)
+ assert.match(await page.innerText('article .subject'),/Anatomia/)
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.done).includes(8)&&JSON.parse(localStorage.saved).includes(8)),true)
  await page.click('#close')
  await page.click('#search')

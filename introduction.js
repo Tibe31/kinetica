@@ -1,3 +1,4 @@
+import {moduleCode} from './mission.js'
 import {openJourney} from './journey.js'
 import {mountElbow} from './elbow.js'
 import {dds} from './dds.js'
@@ -20,8 +21,16 @@ export function overview(root,openModule){
  }
  toc.forEach((b,i)=>b.onclick=()=>jump(headings[i]))
  find('.r1Top').onclick=()=>jump(find('h1'))
+ const menu=document.createElement('select')
+ menu.className='sectionMenu'
+ menu.setAttribute('aria-label','Sezione della guida')
+ menu.add(new Option('Indice · 7 sezioni',''))
+ toc.forEach((b,i)=>menu.add(new Option(b.textContent,i)))
+ menu.onchange=()=>jump(headings[menu.value]||find('h1'))
+ find('.r1Index').append(menu)
  function highlight(){
   const current=headings.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.35)
+  menu.selectedIndex=current+1
   toc.forEach((b,i)=>i===current?b.setAttribute('aria-current','location'):b.removeAttribute('aria-current'))
  }
 
@@ -63,7 +72,11 @@ export function overview(root,openModule){
    select(current+1)
   },6500)
  }
- all('[data-module]').forEach(b=>b.onclick=()=>{pauseElbow();pauseClock();stop();openModule(+b.dataset.module)})
+ all('[data-module]').forEach(b=>{
+  const n=Number(b.dataset.module)
+  b.prepend(moduleCode(n)+' · ')
+  b.onclick=()=>{pauseElbow();pauseClock();stop();openModule(n)}
+ })
  return active=>{
   pauseElbow()
   pauseClock()

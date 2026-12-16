@@ -1,3 +1,4 @@
+import {moduleCode} from './mission.js'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',args:['--enable-unsafe-swiftshader']})
@@ -9,10 +10,11 @@ try{
  await page.goto(new URL('./Kinetica.html#courses',import.meta.url).href)
  const cards=page.locator('#cards button')
  assert.equal(await cards.count(),24)
- assert.deepEqual(await cards.evaluateAll(els=>els.map(el=>Number(el.dataset.id))),[8,0,1,2,3,4,9,10,5,11,12,13,14,15,6,7,16,17,18,19,20,21,22,23])
- await cards.nth(6).click()
+ assert.deepEqual(await cards.evaluateAll(els=>els.map(el=>Number(el.dataset.id))),[8,0,1,2,3,4,17,16,18,19,9,10,12,5,11,22,15,7,6,23,20,21,13,14])
+
  for(let n=6;n<=13;n++){
-  assert.match(await page.innerText('#label'),new RegExp('MODULO '+String(n).padStart(2,'0')))
+  await page.click('#cards [data-id="'+[9,10,5,11,12,13,14,15][n-6]+'"]')
+  assert.ok((await page.textContent('#label')).startsWith('MODULO '+moduleCode(n)+' ·'))
   await page.click('.labJump')
   await page.waitForSelector('.labStage canvas')
   const select=page.locator('.labSettings select').first()
@@ -51,14 +53,13 @@ try{
   await page.click('.lessonRail button[data-part="1"]'); await page.click('.labDetail summary')
   assert.ok(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   await page.setViewportSize({width:1366,height:900})
-  await page.click('.lessonRail button[data-part="3"]'); await page.click('#next button')
+  await page.click('.lessonRail button[data-part="3"]'); await page.click('#close')
   console.log(n,'OK')
  }
- assert.match(await page.innerText('article h2'),/Sim-to-real/)
- await page.click('#close')
+
  await page.click('#search')
  await page.fill('input[type=search]','DAgger')
  await page.click('#results [data-id="12"]')
- assert.match(await page.innerText('#label'),/MODULO 10/)
+ assert.match(await page.textContent('#label'),/MODULO 4\.3/)
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

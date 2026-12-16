@@ -93,7 +93,7 @@ try{
    await page.click('#close')
    await page.click('#cards [data-id="5"]')
   }
-  if(i<7)assert.equal(await page.getAttribute('#next button','data-id'),String([1,2,3,4,9,11,7][i]))
+  if(i<7)assert.equal(await page.getAttribute('#next button','data-id'),String([1,2,3,4,17,11,23][i]))
   await page.click('.lessonRail [data-part="0"]')
   for(const s of await sections.all()){
    await s.locator('summary').first().click()
