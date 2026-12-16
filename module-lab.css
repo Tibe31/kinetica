@@ -55,12 +55,17 @@ article .labBoard .labSource{font:13px/1.6 var(--mono);color:#a7bdc8;margin:14px
  .packetView{font-size:11px}
 }
 
+.inlineLab .pairGuide{margin:12px 0;padding:12px 15px;border:1px solid #33505b;background:#0d1b22;border-radius:12px;font-size:15px;line-height:1.55}
+.pairGuide summary{cursor:pointer;font-weight:600;color:#9be9ff}
+.inlineLab .pairGuide p{margin:10px 0;font-size:15px}
+.pairGuide .pairButtons button{padding:9px 13px;color:white;background:#19313d;border:1px solid #486976;border-radius:8px;height:auto;white-space:normal;font-size:14px}
+.pairGuide .pairButtons button:is(:hover,[aria-pressed=true]){color:var(--green);border-color:var(--green)}
 #areaBar:not([hidden]){display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:18px}
 #areaBar label{max-width:100%;font-size:14px;color:var(--sub)}
 #areaBar select{font-size:15px;max-width:100%;width:auto;margin-left:10px;padding:10px}
 #areaBar button{font-weight:bold;font-size:15px;color:var(--green);text-align:left}
 #cards [hidden]{display:none}
-.labNote:not(:empty){font:13px/1.6 var(--mono);color:#99e6ff;margin:8px 0 15px}
+.labNote:not(:empty){white-space:pre-line;font:13px/1.6 var(--mono);color:#99e6ff;margin:8px 0 15px}
 @media(max-width:600px){#areaBar select{display:block;margin:6px 0 0;width:100%}}
 
 .labOptions{display:flex;flex-wrap:wrap;gap:6px;border-radius:12px;padding:5px;background:#0a1014;border:1px solid #293943}

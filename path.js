@@ -43,7 +43,7 @@ export function chapter(i){
  ${prediction(i)}
  <button class="primary" id="experiment">${action} in MuJoCo →</button>
  <div id="levels"></div>
- ${reading([i])}
+ <details class="pathDeep"><summary>Schede tecniche della tappa</summary>${reading([i])}</details>
  <div class="row"><a href="${repo+url}" rel="noopener" target="_blank">Esercizio GitHub ↗</a>
  <button id="advance">${i===6?'Torna alla prima tappa':'Tappa '+(i+2)+' · '+topics[i+1].title} →</button></div>`
  unpack($('#levels'),i)
@@ -67,7 +67,7 @@ export function runExperiment(){
  back.dataset.page=from?'tappa-'+(i+1):'home'
  if(from)physics(steps[i][2],steps[i][3])
  else physics()
- $('#dynamics details').open=i===4
+ if(i===4)$('#trainZone details').open=true
 }
 export function go(path){
  if(path==='guide')path='tappa-'+(current+1||1)

@@ -15,7 +15,7 @@ try{
   await page.locator('.study:has(.source)>summary').click()
   await page.locator('.source button').click()
   assert.match(await page.innerText('.source pre'),/import /)
-  await page.click('#chapter .technical summary')
+  await page.click('#chapter .pathDeep > summary');await page.click('#chapter .technical summary')
   assert.ok((await page.innerText('#chapter .technical')).length>400)
   assert.equal(await page.locator('#chapter .technical a').count(),0)
   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
@@ -33,7 +33,7 @@ try{
  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
  await page.selectOption('#stepSelect','3')
  await page.waitForURL(/tappa-4$/)
- await page.click('#chapter .technical summary')
+ await page.click('#chapter .pathDeep > summary');await page.click('#chapter .technical summary')
  await page.waitForSelector('#chapter table')
  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
  await page.evaluate(()=>window.scrollTo(0,0))
@@ -43,6 +43,7 @@ try{
   await page.click('#cards [data-id="'+i+'"]')
   const sections=page.locator('#lessonTopics .topic')
   assert.equal(await sections.count(),3)
+  if(i===3||i===4)await page.click('.lessonRail [data-part="2"]')
   const example=page.locator('.controllerReading')
   if(i===3){
    assert.match(await example.innerText(),/obs\[14\] = 0,09523/)
@@ -59,6 +60,7 @@ try{
   if(i===5){
    await page.click('#close')
    await page.click('#cards [data-id="10"]')
+   await page.click('.lessonRail [data-part="2"]')
    assert.match(await example.locator('.teacherSource').textContent(),/np.testing.assert_allclose/)
    const output=example.locator('pre[aria-live]')
    assert.match(await output.innerText(),/0,24208 rad/)
@@ -68,12 +70,14 @@ try{
    await page.click('#cards [data-id="5"]')
   }
   if(i<7)assert.equal(await page.getAttribute('#next button','data-id'),String([1,2,3,4,9,11,7][i]))
+  await page.click('.lessonRail [data-part="0"]')
   for(const s of await sections.all()){
    await s.locator('summary').first().click()
    await s.locator('summary').last().click()
    await s.locator('button').click()
    assert.ok((await s.locator('output').innerText()).length)
   }
+  await page.click('.lessonRail [data-part="2"]')
   for(const entry of await page.locator('#lessonTopics .technical').all()){
    await entry.locator('summary').click()
    assert.ok((await entry.innerText()).length>300)

@@ -1,3 +1,5 @@
+import {reader} from './reader.js'
+import {catalogue} from './chapters.js'
 import {engineering} from './engineering.js'
 import {learning,renderLearning} from './learning.js'
 import {architecture,title as architectureTitle,quiz as architectureQuiz,searchText} from './architecture.js'
@@ -12,6 +14,7 @@ const icons={Compass,Route,Activity,Layers,BookOpen,Search,Bookmark,GraduationCa
 import {robot} from './robot.js'
 import {attachLab} from './module-lab.js'
 import {studies} from './module-studies.js'
+import './experience.css'
 const $=s=>document.querySelector(s), icon=n=>'<i data-lucide="'+n+'"></i>', refresh=()=>createIcons({icons})
 $('#stats').innerHTML=[['ruler','123 cm','Altezza'],['weight','≈29 kg','Peso'],['axis-3d','26–40','DOF'],['battery-medium','≈1 h','Autonomia']].map(([i,v,l])=>'<div class="stat">'+icon(i)+'<b>'+v+'</b><span>'+l+'</span></div>').join('')
 $('#tools').innerHTML=[['plus','Avvicina'],['minus','Allontana'],['rotate-ccw','Ripristina vista'],['sliders-horizontal','Modifica posa'],['maximize','Schermo intero']].map(([i,t])=>'<button title="'+t+'">'+icon(i)+'</button>').join('')
@@ -60,11 +63,12 @@ const done=JSON.parse(localStorage.done||'[]'), saved=JSON.parse(localStorage.sa
 function render(){
  $('#progress span').textContent=Math.round(done.length/ids.length*100)+'%'
  $('#areaBar').hidden=!expanded
- $('#cards').innerHTML='<button data-id="'+introId+'" class="archCard"><small>MODULO 00 · '+(done.includes(introId)?'COMPLETATO ✓':'INIZIA QUI')+'</small><strong>'+architectureTitle+'</strong><span>'+meta[introId][1]+'</span><i aria-hidden="true">→</i></button>'+ids.slice(1,expanded?ids.length:5).map(i=>{const [title,desc,c]=meta[i];return '<button data-id="'+i+'" class="card" style="--c:'+c+'"><small>MODULO '+numberOf(i)+'</small>'+art(i)+'<h3>'+title+'</h3><p>'+desc+'</p><div class="row">'+(done.includes(i)?'Completato ✓':'3 lezioni · Quiz')+icon('arrow-up-right')+'</div></button>'}).join('')
+ $('#cards').innerHTML='<button data-id="'+introId+'" class="archCard"><small>MODULO 00 · '+(done.includes(introId)?'COMPLETATO ✓':'INIZIA QUI')+'</small><strong>'+architectureTitle+'</strong><span>'+meta[introId][1]+'</span><i aria-hidden="true">→</i></button>'+ids.slice(1,expanded?ids.length:5).map(i=>{const [title,desc,c]=meta[i];return '<button data-id="'+i+'" class="card" style="--c:'+c+'"><small>MODULO '+numberOf(i)+'</small>'+art(i)+'<h3>'+title+'</h3><p>'+desc+'</p><div class="row">'+(done.includes(i)?'Completato ✓':'Prova 3D · Quiz')+icon('arrow-up-right')+'</div></button>'}).join('')
  if(expanded&&filter.value!=='all'){
   const group=areas[+filter.value][1]
   for(const card of $('#cards').children)card.hidden=!group.includes(ids.indexOf(+card.dataset.id))
  }
+ if(expanded)catalogue($('#cards'),ids,done)
  refresh()
 }
 render()
@@ -76,6 +80,8 @@ function cleanupLesson(){disposeLesson?.();disposeLesson=null}
 dialog.addEventListener('close',()=>{if(!dialog.open)cleanupLesson()})
 function modal(label,html,isModule=false){
  cleanupLesson()
+ dialog.querySelector('.lessonRail')?.remove()
+ delete dialog.dataset.part
  dialog.classList.toggle('modulePage',isModule)
  dialog.onscroll=null
  $('#outline').replaceChildren()
@@ -83,45 +89,6 @@ function modal(label,html,isModule=false){
  $('#label').textContent=label;article.innerHTML=html
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0;refresh()
-}
-function moduleIndex(){
- const outline=$('#outline'),picker=$('#sectionPicker')
- const sections=[
-  [article.querySelector('h2'),'Introduzione'],
-  ...Array.from(article.querySelectorAll('#lessonTopics > h3, .controllerReading > h3, #lessonTopics > .inlineLab > h3, .labSeries > h3, #lessonTopics > .practiceEntry > summary'),el=>[el,el.textContent]),
-  [article.querySelector('.reading'),'Approfondimenti tecnici'],
-  [$('#codeTopic'),'Codice e laboratorio'],
-  [$('#quiz').previousElementSibling,'Verifica e fonti']
- ]
- outline.innerHTML='<small>IN QUESTO MODULO</small>'
- function jump(i){
-  const [target]=sections[i]
-  if(target.matches('summary'))target.parentElement.open=true
-  if(i===0)dialog.scrollTop=0
-  else target.scrollIntoView({block:'start'})
-  target.tabIndex=-1
-  target.focus({preventScroll:true})
- }
- const buttons=sections.map(([,title],i)=>{
-  const button=document.createElement('button')
-  button.textContent=title
-  button.onclick=()=>jump(i)
-  outline.append(button)
-  picker.add(new Option(title,i))
-  return button
- })
- picker.onchange=()=>jump(picker.selectedIndex)
- let current=-1
- function syncIndex(){
-  const atEnd=dialog.scrollTop+dialog.clientHeight>=dialog.scrollHeight-2
-  const active=atEnd?sections.length-1:Math.max(0,sections.findLastIndex(([el])=>el.getBoundingClientRect().top<=112))
-  if(current===active)return
-  buttons[current]?.removeAttribute('aria-current')
-  buttons[active].setAttribute('aria-current','location')
-  picker.selectedIndex=current=active
- }
- dialog.onscroll=syncIndex
- syncIndex()
 }
 function links(list){return list.map(i=>'<a target="_blank" rel="noopener" href="'+refs[i][1]+'">'+refs[i][0]+' ↗</a>').join('')}
 function list(set){return set.map(i=>'<button class="item" data-id="'+i+'">'+(done.includes(i)?'✓':numberOf(i))+' &nbsp; '+meta[i][0]+' →</button>').join('')}
@@ -142,7 +109,7 @@ function lesson(i,key){
   const args=[...document.querySelectorAll('#lab input')].map(e=>+e.value)
   const [a,b,c]=args
   const values=button.classList.contains('apply')?[
-   undefined,[240,c,a,b],args,[a,-40],[a,b,c],[Number($('#lab').dataset.count),a,b]
+   undefined,[240,c,a,b],args,[a],args,[Number($('#lab').dataset.count),a,b]
   ][i]:undefined
   showRobot();edit.launch(i,values)
  })
@@ -169,7 +136,7 @@ function lesson(i,key){
  showRobot();edit(k);$('#view').scrollIntoView({block:'center'})
  })
  }
- moduleIndex()
+ reader(dialog,article)
  $('#quiz').querySelectorAll('button').forEach((b,n)=>b.onclick=()=>{
  const ok=n===q[4]
  $('#feedback').textContent=ok?'Corretto! '+q[5]:'Riprova. '+q[5]

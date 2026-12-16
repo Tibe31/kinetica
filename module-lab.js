@@ -1,3 +1,5 @@
+import {adjustableView} from './layout.js'
+import {guidedPair} from './guided-pairs.js'
 import {mountView} from './lesson-view.js'
 import {experiments} from './lesson-models.js'
 import {studies} from './module-studies.js'
@@ -43,6 +45,7 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i],host){
  <div class="labSettings">${exp.controls.map(ctrl).join('')}<div class="labPlot"></div>
  <div class="labKey"></div></div></div>
  <div class="labNumbers"></div><div class="labNote"></div>
+ ${i===22?'<div class="signalStops ppoStops"><button data-frame="0">Prima scelta</button><button data-frame="50">Dopo 10 mosse</button><button data-frame="55">Dopo 11 mosse</button><button data-frame="100">Fine prova</button></div>':''}
  <div class="labTransport">
  <button class="primary labPlay">Avvia</button>
  <button class="outline labStep" aria-label="Avanza di 20 millisecondi">+20 ms</button>
@@ -66,8 +69,18 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i],host){
  const fields=[...box.querySelectorAll('.labSettings input,.labSettings select')]
  const playback=$('.labPlay'),step=$('.labStep'),seek=$('.labSeek'),guide=$('.labGuides input')
  let k=exp.start??(recorded?35:0),frames,scene,closed=false,running=false,request,start
+ let settings
+ const markPair=guidedPair(i,s,exp,box,(frame,index,value)=>{
+  pause()
+  restore()
+  const field=fields[index]
+  if(field.tagName==='SELECT')field.selectedIndex=value
+  else field.value=value
+  k=frame;compute()
+ })
  const path=[...box.querySelectorAll('.labFlow span')]
  function draw(){
+  markPair(k,settings)
   const f=frames[k]
   scene?.draw(f,k,guide.checked)
   $('.labNote').textContent=f.note??''
@@ -102,12 +115,16 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i],host){
    el.previousElementSibling.textContent=el.value.replace('.',',')
    return Number(el.value)
   })
+  settings=values
   frames=exp.compute(values)
   $('.labPlot').innerHTML=graph(frames)
   scene?.reset(frames)
   draw()
  }
- fields.forEach(el=>el.oninput=compute)
+ fields.forEach(el=>el.oninput=()=>{if(i===22)pause();compute()})
+ if(i===22)$('.ppoStops').onclick=e=>{
+  if(e.target.dataset.frame){pause();k=+e.target.dataset.frame;draw()}
+ }
  guide.onchange=draw
  seek.oninput=()=>{pause();k=+seek.value;draw()}
  step.onclick=()=>{pause();k=Math.min(k+1,100);draw()}
@@ -118,16 +135,20 @@ export function attachLab(i,modelReady,s=studies[i],exp=experiments[i],host){
   box.classList.add('animating')
   draw();request=requestAnimationFrame(advance)
  }
- $('.labReset').onclick=()=>{
-  pause()
+ function restore(){
   fields.forEach((el,j)=>{
    if(el.tagName==='SELECT')el.selectedIndex=exp.controls[j][2]
    else el.value=el.defaultValue
   })
-  guide.checked=true;k=0;compute();scene?.reset(frames,true);draw()
+  guide.checked=true
+ }
+ $('.labReset').onclick=()=>{
+  pause();restore();k=0;compute();scene?.reset(frames,true);draw()
  }
  compute()
+ $('.labPanels').after($('.labTransport'))
  const stage=$('.labStage')
+ adjustableView($('.labFrame'),box)
  function prepare(){
   if(scene)return
   modelReady.then(model=>{

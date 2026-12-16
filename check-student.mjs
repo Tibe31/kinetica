@@ -12,8 +12,8 @@ try{
   assert.equal(await page.innerText('#outcome tbody tr:nth-child(2) td:last-child'),t)
  }
  await page.click('#experiment')
- await page.waitForSelector('#dynamics details[open]')
- assert.ok(await page.locator('#dynamics details').evaluate(el=>el.open))
+ await page.waitForSelector('#trainZone details[open]')
+ assert.ok(await page.locator('#trainZone details').first().evaluate(el=>el.open))
  await page.click('#explainFit')
  await page.setViewportSize({width:390,height:850})
  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))

@@ -52,8 +52,8 @@ export async function robot(open){
  buttons.forEach((b,i)=>b.onclick=()=>open(pins[i][3],pins[i][0]+'_link'))
  let lab;let zoom=1,dirty=true
  function update(){dirty=true}
- function reset(){
-  camera.position.set(2.85,-1.23,.52);controls.target.set(0,0,0);controls.update()
+ function reset(side){
+  camera.position.set(side==='left'||side==='right'?2.15:2.85,side==='left'?2.25:side==='right'?-2.25:-1.23,.52);controls.target.set(0,0,0);controls.update()
   zoom=1;resize()
  }
  function resize(){

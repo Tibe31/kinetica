@@ -35,6 +35,8 @@ try{
    }
    await page.selectOption('.compareHead select','z')
    await page.screenshot({path:'.local/compare-'+i+'.png'})
+   await page.click('#follow')
+   await page.click('#graphs')
    await page.locator('.tracks').scrollIntoViewIfNeeded()
    assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
    assert.ok((await page.locator('#playback').boundingBox()).y<50)

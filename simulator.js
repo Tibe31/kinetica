@@ -1,63 +1,68 @@
-import {joint,stereo,trajectory,decode,timing,train,transfer,replay} from './examples.js'
+import {joint,stereo,trajectory,train,transfer} from './examples.js'
 const deg=180/Math.PI
-const fixed=n=>n.toFixed(2)
+const f=(n,d=2)=>n.toFixed(d).replace('.',',')
+const angle=n=>f(n,1)+'°'
+
 export const demos=[
- ['Rotazione di un giunto',[['Angolo °',-180,180,90,1]],'Il gomito sinistro parte da 30°. Segui la mano mentre l’angolo cambia. Il modello mostra la posa e limita gli angoli secondo il file URDF.'],
- ['Puntamento stereo',[['Centro oggetto · px',-400,400,240,5],['Disparità · px',1,100,20,1],['Focale · px',200,900,500,1],['Base · mm',30,150,60,1]],'Calibrazione ipotetica. Il segmento azzurro indica la direzione dello sguardo in pianta.'],
- ['Traiettoria del corpo',[['Avanti · m/s',-1,1,.35,.05],['Laterale · m/s',-1,1,0,.05],['Rotazione · rad/s',-2,2,.45,.05],['Durata · s',1,6,4,1]],'La camera segue il bacino. La griglia resta fissa. Il passo è illustrativo, senza dinamica di contatto.'],
- ['Lettura di LowState',[['Indice logico',0,25,14,1],['Posizione · °',-90,90,-40,1]],'Riproduzione di un messaggio sintetico con la mappa IDL dell’esempio R1. Il movimento interpola la lettura.'],
- ['Ritardo del comando',[['Policy · Hz',10,200,50,5],['Rete · ms',0,65,20,1],['Calcolo · ms',1,50,5,1]],'Tempo rallentato 20×. Evento a 7 ms, invio su tick di 2 ms. La durata del gesto è arbitraria.'],
- ['Policy di velocità',[['Passi di training',0,100,8,1],['Penalità λ',0,3,.2,.1],['Learning rate',.01,.22,.1,.01]],'Qui impari un solo peso, senza la rete di MuJoCo. Il peso moltiplica il comando di 0,5 m/s. Confronta la distanza per λ = 0 e λ = 3.'],
- ['Confronto sim-to-real',[['Ritardo · ms',0,900,300,10],['Costante τ · ms',50,1100,450,10]],'Il braccio destro segue il riferimento, il sinistro un sistema del primo ordine ipotetico.'],
- ['Replay di un guasto',[['Buco nei dati · ms',0,1800,900,100],['Età massima · ms',100,600,200,50]],'Il gomito mantiene l’ultimo dato. Il colore del messaggio segnala quando scade. Nessuna azione di sicurezza reale.']
+ ['Rotazione di un giunto',[['Angolo richiesto (°)',-180,180,90,1]],'Segui il punto verde. Il giunto ruota e trascina le parti collegate. Prova a chiedere 180° al gomito sinistro e guarda dove si ferma la mano.'],
+ ['Puntamento stereo',[['Scarto dal centro (px)',-400,400,240,5],['Disparità (px)',1,100,20,1],['Focale (px)',200,900,500,1],['Distanza fra camere (mm)',30,150,60,1]],'Due camere vedono lo stesso oggetto in punti diversi. La freccia azzurra segue la testa. Cambia la disparità da 20 a 40 pixel. La distanza si dimezza. La testa deve girare ancora?'],
+ ['Traiettoria del corpo',[['Avanti (m/s)',-1,1,.35,.05],['Verso sinistra (m/s)',-1,1,0,.05],['Rotazione (rad/s)',-2,2,.45,.05],['Durata (s)',1,6,4,1]],'La camera segue il bacino. Guarda la traccia azzurra sulla griglia. A fine percorso porta la rotazione a zero. Come cambia la traccia se il robot continua ad avanzare alla stessa velocità?'],
+ ['LowState · dal sensore al controller',[['Angolo a metà gesto (°)',-55,125,110,1]],'Il punto verde indica il giunto osservato. In questa simulazione il robot invia gli angoli ogni 100 ms in un messaggio chiamato LowState. Il controller legge la posa, senza comandare il movimento.'],
+ ['Ritardo del comando',[['Letture al secondo (Hz)',10,200,50,5],['Transito in rete (ms)',0,65,20,1],['Calcolo (ms)',1,50,5,1],['Pressione del pulsante (ms)',0,100,7,1]],'Immagina di premere «Alza il braccio» sul PC. Quanto passa prima che il robot riceva il comando? Scegli quando premere rispetto allo zero del cronometro, poi avvia la prova.'],
+ ['Policy di velocità',[['Aggiornamenti del peso',0,100,8,1],['Penalità sul movimento λ',0,3,.2,.1],['Ampiezza del passo di apprendimento',.01,.22,.1,.01]],'Chiediamo 0,50 m/s per 4 s. La rete più semplice possibile moltiplica la richiesta per un peso. Vai a fine prova e passa da 0 a 8 aggiornamenti. Come cambia la distanza rispetto ai 2 m richiesti?'],
+ ['Confronto sim-to-real',[['Ritardo iniziale (ms)',0,900,300,10],['Tempo di risposta τ (ms)',50,1100,450,10]],'Il braccio destro mostra subito la posa ideale. Il sinistro, segnato in verde, simula un motore che reagisce in ritardo. Prima di muoversi aspetta, poi recupera gradualmente.'],
+ ['Replay di un guasto · dati mancanti',[['Interruzione (ms)',0,1800,900,100],['Età massima accettata (ms)',100,600,200,50]],'Si è fermato il gomito o si sono fermati i messaggi? Il braccio bianco continua il gesto della prova 04. L’azzurro mostra l’ultima posizione ricevuta dal controller.']
 ]
 export const order=['hip_pitch','hip_roll','hip_yaw','knee','ankle_pitch','ankle_roll']
 const pair=names=>['left','right'].flatMap(side=>names.map(n=>side+'_'+n))
-const axes=[...pair(order),'waist_roll','waist_yaw',...pair(['shoulder_pitch','shoulder_roll','shoulder_yaw','elbow','wrist_roll']),'head_pitch','head_yaw']
+export const axes=[...pair(order),'waist_roll','waist_yaw',...pair(['shoulder_pitch','shoulder_roll','shoulder_yaw','elbow','wrist_roll']),'head_pitch','head_yaw']
 export function simulate(i,params,time,machine,selected) {
- const [a,b,c]=params,t=time/1000,ease=n=>{const f=Math.max(0,Math.min(1,n));return f*f*(3-2*f)}
+ const [a,b,c,d]=params,t=time/1000
+ const ease=n=>{const x=Math.max(0,Math.min(1,n));return x*x*(3-2*x)}
  const {set,limits,walk,look}=machine
- const move=(name,target,ratio=ease(t/1.35))=>{
+ if(i===0||i===1){
+  const stereoMode=i===1
+  const data=stereoMode?stereo(a+b/2,a-b/2,c,d/1000):null
+  const name=stereoMode?'head_yaw':selected
   const {min,max,initial}=limits(name)
-  const end=joint(target*deg,min,max)
-  const start=i===0&&name==='left_elbow'?Math.PI/6:initial
-  const current=start+(end-start)*ratio
+  const request=stereoMode?data.yaw*deg:a
+  const end=joint(request,min,max)
+  const start=name==='left_elbow'?Math.PI/6:initial
+  const current=start+(end-start)*ease(t/1.35)
   set(name,current)
-  if(i===0)return fixed(current*deg)+'° · obiettivo '+fixed(end*deg)+'° · scarto '+fixed((end-current)*deg)+'°'
-  return fixed(end*deg)+'°'
- }
- if(i===0)return selected+' → '+move(selected,a/deg)
- if(i===1){
-  const data=stereo(a+b/2,a-b/2,c,params[3]/1000)
-  look(true)
-  return 'Z '+fixed(data.depth)+' m  ·  yaw '+move('head_yaw',data.yaw)
+  const clipped=Math.abs(request-end*deg)>.0001
+  if(stereoMode){
+   look(true)
+   return {values:[f(data.depth)+' m',angle(request),angle(current*deg)],
+    text:(clipped?'La testa raggiunge il limite di '+angle(end*deg):a===0?'Oggetto al centro':a>0?'Oggetto a destra del robot':'Oggetto a sinistra del robot')+
+     '\nProfondità = '+c+' × '+f(d/1000,3)+' ÷ '+b+' = '+f(data.depth)+' m. La direzione dipende dallo scarto dal centro e dalla focale.'}
+  }
+  return {values:[angle(request),angle(end*deg),angle(current*deg)],
+   text:(clipped?'Richiesta oltre il limite del modello':time>=1350?'Posa raggiunta':'Dalla posa iniziale alla meta')+
+    '\nIntervallo da '+angle(min*deg)+' a '+angle(max*deg)+'. Per arrivare alla posa ammessa restano '+angle(Math.abs(end-current)*deg)+'.'}
  }
  if(i===2||i===5){
   const policy=i===5?train(a,b,c):null
   const [vx,vy,w]=policy?[.5*policy.theta,0,0]:params
   const path=trajectory(vx,vy,w,t)
-  walk(path,vx,vy,w,t,params[3]??4)
-  return (policy?'θ '+fixed(policy.theta)+' · costo '+fixed(policy.loss):'SetVelocity('+params.join(', ')+')')+'  →  x '+fixed(path.x)+' m · y '+fixed(path.y)+' m'
- }
- if(i===3){
-  const motor_state=Array.from({length:31},()=>({q:b/deg}))
-  const {slot,q}=decode({motor_state},a)
-  return 'slot '+slot+' → '+axes[a]+' · '+move(axes[a],q)
- }
- if(i===4){
-  const ms=time/20,{sample,send,arrival}=timing(7,a,b,c)
-  move('right_shoulder_pitch',-1.1,ease((ms-arrival)/70))
-  const state=ms<7?'In attesa':ms<sample?'Campionamento':ms<send?'Calcolo / tick':ms<arrival?'In rete':'Ricevuto'
-  return Math.round(ms)+' ms · '+state+' · ritardo '+(arrival-7)+' ms'
+  walk(path,vx,vy,w,t,d??4)
+  if(policy){
+   const target=1/(1+b)
+   return {values:[f(policy.theta,3),f(vx)+' m/s',f(path.x)+' m'],
+    text:(a===0?'Peso iniziale zero · il robot resta fermo':Math.abs(policy.theta-target)<.001?'Peso vicino al minimo del costo':'Peso dopo '+a+' aggiornamenti')+
+     '\nIn 4 s percorrerebbe '+f(4*vx)+' m (obiettivo 2,00 m). Con λ = '+f(b,1)+' il peso ottimale è '+f(target,3)+'.'}
+  }
+  return {values:[f(path.x)+' m',f(path.y)+' m',angle(path.yaw*deg)],
+   text:(!vx&&!vy?w?'Rotazione sul posto':'Robot fermo':!w?'Percorso rettilineo':w>0?'Il corpo ruota verso sinistra':'Il corpo ruota verso destra')+
+    '\nPercorsi '+f(Math.hypot(vx,vy)*t)+' m in '+f(t)+' s. Le velocità seguono il corpo. X e Y restano orientati come alla partenza.'}
  }
  if(i===6){
   const {actual,error}=transfer(-1.3,time,a,b)
-  move('right_shoulder_pitch',-1.3,1)
-  move('left_shoulder_pitch',actual,1)
-  return 'Errore '+fixed(Math.abs(error)*deg)+'° · t '+fixed(t)+' s'
+  set('right_shoulder_pitch',-1.3)
+  set('left_shoulder_pitch',actual)
+  return {values:[angle(-1.3*deg),angle(actual*deg),angle(Math.abs(error)*deg)],
+   text:(time<a?'Il sinistro aspetta':time===a?'Inizia il recupero':'Recuperato il '+f(-100*actual/1.3,1)+'% del gesto')+
+    '\nA '+(a+b)+' ms (ritardo + τ) il sinistro ha coperto circa il 63% dell’angolo. Aumenta τ e confronta le braccia allo stesso istante.'}
  }
- const log=Array.from({length:41},(_,k)=>({ms:k*100,q:1.05-.9*Math.sin(k*Math.PI/20)})).filter(s=>s.ms<1000||s.ms>=1000+a)
- const point=replay(log,time,b)
- move('left_elbow',point.q,1)
- return (point.valid?'Valido':'SCADUTO')+' · età '+Math.round(point.age)+' ms · q '+fixed(point.q)+' rad'
+ throw Error('Simulazione non gestita')
 }

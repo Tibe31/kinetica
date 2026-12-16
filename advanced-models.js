@@ -135,11 +135,24 @@ function plan([side]){
 function ppo([stage,choice]){
  const {step,q,probs,weight}=checkpoints[stage],goal=choice?1.1:.3
  const states=[.7,...q[choice]]
+ const reached=states.findIndex(v=>Math.abs(v-goal)<1e-5)
+ const tail=states.slice(-5)
+ const range=f(Math.min(...tail))+' e '+f(Math.max(...tail))+' rad'
+ const outcome=reached>=0?'Prima volta sulla meta alla mossa '+reached+'. '+(states.slice(reached).every(v=>Math.abs(v-goal)<1e-5)?'Mantiene la posizione.':'Poi la lascia. Negli ultimi istanti oscilla fra '+range+'.'):
+  states.every(v=>Math.abs(v-.7)<1e-5)?'Prevale “fermo” per tutte le 20 mosse.':
+  'Meta mancata. Scarto finale '+f(Math.abs(goal-states.at(-1)))+' rad.'+(Math.abs(tail[0]-tail[1])>.001?' Oscillazione finale fra '+range+'.':'')
  return frames((k,t)=>{
   const j=Math.min(19,Math.floor(k/5)),p=probs[choice][j]
   const value=states[j]+(states[j+1]-states[j])*(k/5-j)
-  return {...arm(value,t,[goal,value],['Lotti '+step,'Peso w₀ '+f(weight,3),'Decisione '+(j+1)+' / 20']),
-   note:'Probabilità prima della scelta · −0,04 rad '+f(100*p[0],1)+'% · fermo '+f(100*p[1],1)+'% · +0,04 rad '+f(100*p[2],1)+'%'}
+  const action=p.indexOf(Math.max(...p))
+  const change=['−0,04 rad','fermo','+0,04 rad'][action]
+  const before=states[j],after=states[j+1]
+  const distance=q=>Math.abs(goal-q)
+  const effect=distance(before)<1e-5&&distance(after)>1e-5?'Era sulla meta e la lascia.':
+   distance(after)<1e-5?'Raggiunge la meta.':after===before?'La posizione resta invariata.':
+   distance(after)<distance(before)?'Si avvicina alla meta.':'Si allontana dalla meta.'
+  return {...arm(value,t,[goal,value],[step?step*2560+' esperienze':'Pesi iniziali',step*4+' aggiornamenti','Peso w₀ '+f(weight,3)]),
+   note:'Mossa '+(j+1)+'/20 · '+f(before)+' → '+f(after)+' rad ('+change+'). '+effect+'\nRiduci '+f(100*p[0],1)+'% · Fermo '+f(100*p[1],1)+'% · Aumenta '+f(100*p[2],1)+'%. Vince la probabilità più alta.\nEsito della prova · '+outcome}
  })
 }
 function latency([duration,mode]){
@@ -164,6 +177,6 @@ export const advancedModels={
  19:{guides:'Mostra appoggio, centro e ZMP',controls:[['Ampiezza (m/s²)',0,1.3,.75,.05],['Altezza modello (m)',.5,.9,.75,.05]],keys:['Centro di massa','ZMP'],unit:'cm',compute:balance},
  20:{guides:'Mostra le tappe del percorso',controls:[['Corridoio chiuso',['Solo centro','Centro e sinistra','Centro e destra'],0]],keys:['X','Y'],unit:'celle',compute:plan},
  21:{start:85,controls:[['Oggetto avanti (cm)',0,30,6,1],['Oggetto in alto (cm)',0,12,3,1]],keys:['Quota oggetto','Quota polso'],unit:'cm',compute:([x,z])=>reach([x,z,.02],true)},
- 22:{start:60,controls:[['Lotti PPO',checkpoints.map(c=>String(c.step)),0],['Obiettivo',['0,30 rad','1,10 rad'],1]],keys:['Richiesta','Gomito'],unit:'rad',compute:ppo},
+ 22:{start:0,controls:[['Training già svolto',checkpoints.map(c=>c.step?c.step+' lotti':'0 · prima del training'),0],['Obiettivo',['0,30 rad','1,10 rad'],1]],keys:['Richiesta','Gomito'],unit:'rad',compute:ppo},
  23:{start:50,controls:[['Durata inferenza (ms)',5,80,35,5],['Coda',['In ordine · FIFO','Solo il più recente'],0]],keys:['Attuale','Disponibile'],unit:'rad',compute:latency}
 }

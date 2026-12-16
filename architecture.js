@@ -54,7 +54,7 @@ cmd = [0.45, 0, 0]</pre>
 <p>Nella prova MuJoCo di Kinetica sei tu a scegliere la velocità in avanti con il cursore. Nell’esercizio Python il valore proviene dal programma. In un sistema autonomo potrebbe arrivare da un’altra rete. La porta e il tavolo sono un esempio per capire la navigazione. Questa simulazione non rileva gli ostacoli.</p></details>
 <h3>02 · Stessa posa, quattro richieste</h3>
 <p>Ferma idealmente il robot a 3,70 secondi di cammino. Ora creane quattro copie con gli stessi angoli, le stesse velocità e la stessa storia. Se la rete ricevesse dati identici, come potrebbe distinguere una richiesta di avanzare da una di arretrare?</p>
-<p>Prova a cambiare il comando. Segui il segnale con l’animazione oppure scegli una tappa del diagramma. I primi 20 millisecondi sono rallentati per poter leggere ogni passaggio.</p>
+<p>Prima scegli di avanzare, poi di arretrare. Mantieni selezionato il ginocchio sinistro. Quale numero cambia per primo? Il robot non ha ancora fatto un passo, quindi la misura iniziale del ginocchio è identica. Cambia la velocità richiesta. Confronta poi l’uscita della rete, il riferimento e la misura successiva. Segui il segnale con l’animazione oppure scegli una tappa del diagramma. I primi 20 millisecondi sono rallentati per poter leggere ogni passaggio.</p>
 <section class="archLab" aria-label="Flusso dei dati nella locomozione">
  <div class="archInputs">
   <label>Richiesta di movimento<select class="archCmd">${requests.map(r=>'<option>'+r+'</option>').join('')}</select></label>
@@ -166,6 +166,7 @@ export function architecture(root){
  get('.sendPlan').onclick=()=>{
   cmd.selectedIndex=room.selectedIndex===1?3:0
   select(0)
+  document.querySelector('.lessonRail [data-part="1"]').click()
   get('.archLab').scrollIntoView({block:'start'})
   play.focus({preventScroll:true})
  }

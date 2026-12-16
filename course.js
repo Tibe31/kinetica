@@ -53,7 +53,7 @@ export function enhance(i,launch){
  const [name,args,desc]=depth[i][3]
  const code=snippets[i].trim().replace('export ','')+'\n\nconsole.log('+name+'('+args.map(a=>JSON.stringify(a)).join(', ')+'))'
  const adjustable=i>=1&&i<=5
- const demo=['Muovi il gomito da 30° a 90°','Prova la distanza con due camere','Traccia la traiettoria ideale','Esplora gli indici dei 26 assi in 3D','Simula il ritardo di un comando','Addestra una regola a un solo peso','Confronta le risposte dei due bracci','Esamina il replay del gomito']
+ const demo=['Muovi il gomito da 30° a 90°','Prova la distanza con due camere','Traccia la traiettoria ideale','Segui la misura del giunto in 3D','Simula il ritardo di un comando','Addestra una regola a un solo peso','Confronta le risposte dei due bracci','Confronta il gomito e i dati ricevuti']
  article.querySelector('h2').insertAdjacentHTML('afterend','<p>'+introductions[i]+'</p><button class="primary labJump">Vai alla prova 3D ↓</button>')
  article.querySelector('.labJump').onclick=()=>{
   const heading=article.querySelector('.inlineLab > h3')

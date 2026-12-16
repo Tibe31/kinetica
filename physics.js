@@ -1,3 +1,4 @@
+import {workbench} from './workbench.js'
 import {outcome} from './predictions.js'
 import {comparison} from './comparison.js'
 import './experiments.css'
@@ -31,9 +32,11 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
  const height=ground.position.z
  panel.innerHTML='<div class="row"><button id="leaveLab" data-page="home">← Home</button><small>MUJOCO · REPLAY 50 HZ</small></div>'+
  '<select aria-label="Controllore" id="actor">'+Object.entries(modes).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select>'+
- '<div class="knobs">'+fields+'</div><div class="actions"><button id="solve" hidden class="primary">Simula nuovi parametri</button><button class="outline" id="fit">Addestra studente</button></div><small id="pending" hidden>Il replay mostra ancora la prova precedente.</small>'+
+ '<div class="knobs">'+fields+'</div><div class="actions"><button id="solve" hidden class="primary">Simula nuovi parametri</button><button class="outline" id="fit">Addestra studente</button></div><small id="pending" hidden>Modifiche da applicare</small>'+
+ '<details><summary>Che cosa cambia quando sposto un cursore?</summary><p>Prova con lungo1 e 0,45 m/s. In sei secondi percorreresti 2,70 m se mantenessi subito quella velocità. È una richiesta. Confrontala con la distanza ottenuta e controlla se il bacino rimane sopra la soglia per tutta la prova.</p><p><b>Spinta a 3 s.</b> Passa da 0 a 60 N e simula di nuovo. La forza laterale agisce per 5 intervalli da 20 ms, cioè 0,10 s. Osserva i carichi sui piedi prima e dopo 3 s. Una differenza dopo 3,10 s è già una conseguenza della spinta.</p><p><b>Gravità e attrito.</b> Riparti senza spinta. La gravità determina quanto il corpo viene accelerato verso il basso. Riduci solo μ, il coefficiente di attrito. Il piede ha meno presa a parità di carico. Controlla se scivola prima di concludere che la policy ha sbagliato.</p><p><b>Ritardo.</b> Un tick qui è una decisione ogni 20 ms. Con 2 tick la decisione delle 3,00 s viene usata a 3,04 s. Segui il ginocchio e confronta azione calcolata e applicata. Nel LAB 3D 05 misuri invece l’intervallo fra la pressione e la ricezione di un singolo comando.</p></details>'+
  '<details><summary>Come impara lo studente</summary><p>Il maestro mostra cosa chiedere ai 24 giunti. Lo studente conserva la parte della rete che interpreta i sensori e impara a riprodurre le 24 risposte. Ogni dimostrazione aggiunge 200 esempi. Ogni nuovo training sostituisce lo studente precedente.</p><button id="explainFit">Tappa 5 · Esempio sul ginocchio →</button><p>Inizia con una dimostrazione e lascia λ a 0,001. Poi ripeti con tre. Aumentando λ chiedi al programma di preferire pesi più piccoli, anche se la copia diventa meno precisa.</p><label>Dimostrazioni da 4 s <select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Regolarizzazione λ <select id="reg"><option>0.001</option><option>0.1</option><option>1</option><option>10</option></select></label></details>'+
- '<div id="state" role="status"></div><div id="transport" hidden><div id="measures"></div><small>REPLAY · 6 S</small><div id="barSlot"><div class="row" id="replayBar"><button id="playback">Pausa</button><input id="scrub" aria-label="Tempo MuJoCo" type="range" min="0" max="299" value="0"><output id="seconds"></output><button id="slow" aria-label="Cambia velocità del replay">1×</button><button id="toRobot" aria-label="Torna al robot">↑</button></div></div><div class="cycleLinks"><button id="freeze">Ferma e segui in 3D</button><button id="follow">Grafici e dati ↓</button><button id="compareJump">Confronta ↓</button></div><div id="predictionResult" hidden></div></div>'
+ '<div id="state" role="status"></div><div id="transport" hidden><div id="measures"></div><div id="barSlot"><div class="row" id="replayBar"><button id="playback">Pausa</button><input id="scrub" aria-label="Tempo MuJoCo" type="range" min="0" max="299" value="0"><output id="seconds"></output><button id="slow" aria-label="Cambia velocità del replay">1×</button><button id="toRobot" aria-label="Torna al robot">↑</button></div></div><div class="cycleLinks"><button id="freeze">Ferma e segui in 3D</button></div><div id="predictionResult" hidden></div></div>'
+ const bench=workbench(panel,trace)
  const slot=$('#barSlot'),bar=$('#replayBar')
  function dock(){
   bar.classList.toggle('docked',active&&!trace.hidden&&!hero.classList.contains('guided')&&slot.getBoundingClientRect().top<=0)
@@ -42,9 +45,13 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
  window.addEventListener('resize',dock)
  new ResizeObserver(dock).observe(slot)
  $('#toRobot').onclick=()=>hero.scrollIntoView()
- $('#compareJump').onclick=()=>{
-  $('#comparison').open=true
-  $('#comparison').scrollIntoView({block:'start'})
+ $('#undo').onclick=()=>{
+  $('#actor').value=data.mode
+  for(const [id] of settings){
+   const el=$('#'+id);el.value=episode[id];el.oninput()
+  }
+  bench.status.textContent=''
+  syncSolve()
  }
  function seek(i){
   updateFlow.stop()
@@ -53,10 +60,12 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   draw(i)
  }
  function syncSolve(){
-  const changed=episode&&($('#actor').value!==data.mode||settings.some(([id])=>+$('#'+id).value!==episode[id]))
+  const fixed=['free','pose'].includes($('#actor').value)
+  const changed=episode&&($('#actor').value!==data.mode||settings.some(([id])=>!(fixed&&['speed','delay'].includes(id))&&+$('#'+id).value!==episode[id]))
+  bench.sync(changed,$('#fit').disabled,!!episode)
   $('#solve').disabled=$('#fit').disabled||!!episode&&!changed
   $('#solve').hidden=$('#solve').disabled
-  $('#solve').textContent=episode?'Simula nuovi parametri':'Riprova simulazione'
+  $('#solve').textContent=episode?({pose:'Simula posa fissa',free:'Simula a motori spenti'}[$('#actor').value]||'Simula modifiche'):'Riprova simulazione'
   $('#pending').hidden=!changed||$('#fit').disabled
  }
  $('#actor').onchange=syncSolve
@@ -74,7 +83,7 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
  $('#slow').onclick=()=>{factor=factor===1?.25:1;$('#slow').textContent=factor+'×';play(playing)}
  $('#playback').onclick=()=>{updateFlow.stop();if(idx===299)draw(0);play(!playing)}
  $('#scrub').oninput=e=>seek(+e.target.value)
- $('#follow').onclick=()=>$('#jointOverview').scrollIntoView({behavior:'smooth',block:'start'})
+
  function draw(i){
   idx=i
   const f=data.frames[i], [x,y,z,w,a,b,c]=f.root
@@ -88,7 +97,7 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
    marker.position.set(p[0]-x,p[1]-y,height+.003)
    marker.scale.setScalar(k===2?.025:Math.min(.11,.025+f.feet[k]*.00015))
   })
-  $('#measures').innerHTML=[['Bacino',fmt(z)+' m'],['Inclinazione',fmt(f.tilt,1)+'°'],['Sinistro',Math.round(f.feet[0])+' N'],['Destro',Math.round(f.feet[1])+' N']].map(([l,v])=>'<div>'+l+'<b>'+v+'</b></div>').join('')
+  $('#measures').innerHTML=[['Bacino',fmt(z)+' m'],['Inclinazione',fmt(f.tilt,1)+'°'],['Piede sinistro',Math.round(f.feet[0])+' N'],['Piede destro',Math.round(f.feet[1])+' N']].map(([l,v])=>'<div>'+l+'<b>'+v+'</b></div>').join('')
   $('#scrub').value=i;$('#seconds').textContent=fmt(f.t)+' s'
   $('#cursor').setAttribute('x1',i);$('#cursor').setAttribute('x2',i)
   updateTraces(i)
@@ -101,13 +110,16 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
  }
  function diagnostics(config,updateEpisode){
   const f=data.frames, tail=f.at(-1),report=data.report
-  const desc=modes[data.mode]+' · '+config.speed+' m/s · '+fmt(tail.root[0])+' m · '+(f.some(t=>t.root[2]<.4)?'caduta':'bacino ≥ 40 cm')
+  const driven=['expert','student'].includes(data.mode)
+  const desc='<small>REPLAY ATTIVO · 6 S</small><h3>'+modes[data.mode]+'</h3>'+(driven?'Richiesta '+String(config.speed).replace('.',',')+' m/s · ':'')+'Spostamento X '+fmt(tail.root[0]-f[0].root[0]).replace('.',',')+' m · '+(f.some(t=>t.root[2]<.4)?'caduta':'bacino ≥ 40 cm')
+  bench.select('sim')
   trace.hidden=false
+  bench.train.querySelector('#trainingReport')?.remove()
   trace.innerHTML='<details id="comparison"><summary>Confronta due prove</summary><div id="compareContent"></div></details><div id="jointOverview"></div>'+
    '<p>Campionamento ogni 20 ms. Passo fisico di 5 ms. Ritardo impostato '+config.delay*20+' ms. Parametri del replay · g '+config.gravity+' m/s² · μ '+config.friction+' · spinta laterale '+config.push+' N per 100 ms.</p>'+
    '<div class="row"><small>VELOCITÀ · 6 S</small><output id="liveV"></output></div><div id="chart">'+graph(f)+'</div><p>Verde · richiesta longitudinale nel corpo. Azzurro · velocità lungo X nel mondo. Se il robot ruota, gli assi divergono. Tocca il grafico per fermarti su un campione.</p>'+
    '<details id="vector"><summary>Esamina gli 83 valori al tempo selezionato</summary><pre id="values"></pre></details>'+
-   (report?'<details open><summary>Ultimo training · '+report.samples+' campioni</summary><p>Quanto è simile la copia? Su una prova separata a 0,45 m/s lo studente riceve le stesse osservazioni del maestro. Confrontiamo le 24 risposte, eleviamo le differenze al quadrato e facciamo la media. Più il risultato è vicino a zero, più le risposte si somigliano.</p><p>Rispondendo sempre zero, l’errore sarebbe '+report.before.toExponential(3)+', dopo il training '+report.after.toExponential(3)+'. Sugli esempi usati per imparare è '+report.train.toExponential(3)+'. λ = '+report.reg+'. Ora seleziona lo studente e verifica se riesce a camminare da solo. Guarda quanto avanza e se cade.</p></details>':'')
+   (report?'<details id="trainingReport" open><summary>Ultimo training · '+report.samples+' campioni</summary><p>Quanto è simile la copia? Su una prova separata a 0,45 m/s lo studente riceve le stesse osservazioni del maestro. Confrontiamo le 24 risposte, eleviamo le differenze al quadrato e facciamo la media. Più il risultato è vicino a zero, più le risposte si somigliano.</p><p>Rispondendo sempre zero, l’errore sarebbe '+report.before.toExponential(3)+', dopo il training '+report.after.toExponential(3)+'. Sugli esempi usati per imparare è '+report.train.toExponential(3)+'. λ = '+report.reg+'. Ora seleziona lo studente e verifica se riesce a camminare da solo. Guarda quanto avanza e se cade.</p></details>':'')
   trace.insertAdjacentHTML('beforeend','<p>Azzurro e arancio indicano gli appoggi sinistro e destro. Il cerchio verde mostra la proiezione del centro di massa. La camera segue il bacino. Il modello fisico ha 24 giunti attivi e testa fissa.</p><button class="outline" id="downloadLog">Salva episodio JSON ↓</button>')
   $('#downloadLog').onclick=()=>{
    const blob=new Blob([JSON.stringify({config,...data})],{type:'application/json'})
@@ -117,13 +129,14 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
    file.click();setTimeout(()=>URL.revokeObjectURL(file.href),2000)
   }
   updateComparison=compare($('#compareContent'),data,config,seek)
-  $('#compareJump').textContent=$('.duo')?'Confronta A/B ↓':'Confronta ↓'
+  if($('#trainingReport'))bench.train.append($('#trainingReport'))
   $('#predictionResult').hidden=true
   if(!updateEpisode)outcome($('#predictionResult'),data,config,i=>{
    seek(i)
    hero.scrollIntoView({block:'start'})
   })
-  $('#state').textContent=desc
+  $('#state').innerHTML=desc
+  bench.status.textContent=''
   updateTraces=jointTraces($('#jointOverview'),data,seek,()=>{updateFlow.stop();draw(idx)})
   const cycle=cycleView($('#flow'),data,{root,ground,joints,markers,height,update},draw)
   updateFlow=controlFlow($('#flow'),data,config,seek,()=>play(false),cycle)
@@ -137,21 +150,24 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   play(false)
   const config={fit,mode:$('#actor').value,count:+$('#count').value,reg:+$('#reg').value}
   for(const [id] of settings)config[id]=+$('#'+id).value
+  if(!fit&&['free','pose'].includes(config.mode))config.speed=config.delay=0
   $('#solve').disabled=$('#fit').disabled=true
   syncSolve()
-  $('#state').textContent=fit?'Raccolgo dimostrazioni, addestro e valuto…':'Calcolo 1.200 passi fisici…'
+  bench.status.textContent=fit?'Raccolgo dimostrazioni, addestro e valuto…':'Calcolo 1.200 passi fisici…'
   try{
    const res=await fetch(base+'/api/episode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config),signal:AbortSignal.timeout(60000)})
    const result=await res.json()
    if(request!==token)return
-   if(!res.ok){$('#state').textContent=result.error;return}
+   if(!res.ok){bench.status.textContent=result.error;return}
    const updateEpisode=!!episode
    data=result;episode=config
    $('#actor').value=data.mode
    $('#transport').hidden=false
-   diagnostics(config,updateEpisode);draw(0);play(true);dock()
+   diagnostics(config,updateEpisode)
+   bench.select(fit||location.hash.startsWith('#prova-5')&&!updateEpisode?'train':'sim')
+   draw(0);play(true);dock()
   }catch{
-   if(request===token)$('#state').textContent='Motore locale non raggiungibile. Avvia Avvia-Kinetica.cmd e apri la guida sulla porta 8765.'
+   if(request===token)bench.status.textContent='Motore locale non raggiungibile. Avvia Avvia-Kinetica.cmd e apri la guida sulla porta 8765.'
   }finally{if(request===token){$('#fit').disabled=false;syncSolve()}}
  }
  $('#solve').onclick=()=>run()
@@ -160,7 +176,10 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   if(!active)return
   updateFlow?.leave()
   token++;active=false;dock();play(false);neutral();hideInfo()
-  episode=null
+  episode=null;$('#state').replaceChildren()
+  bench.select('sim')
+  trace.replaceChildren()
+  bench.train.querySelector('#trainingReport')?.remove()
   markers.forEach(m=>m.visible=false)
   panel.hidden=trace.hidden=$('#transport').hidden=true
   $('.intro').hidden=false
@@ -182,7 +201,8 @@ export function physicsLab({root,ground,scene,joints,update,reset,exit,pose,neut
   if(active)return
   exit();hideInfo();neutral();collapse();reset()
   pose.hidden=true;$('#tools').children[3].classList.remove('on')
-  panel.hidden=false;active=true;hero.classList.add('physical')
+  panel.hidden=false;active=true;
+  bench.select('sim');panel.querySelectorAll('details').forEach(el=>el.open=false);hero.classList.add('physical')
   $('.intro').hidden=$('#pins').hidden=true
   $('#actor').value=mode
   for(const [id,,,,,,defaultValue] of settings){const el=$('#'+id);el.value=params[id]??defaultValue;el.oninput()}

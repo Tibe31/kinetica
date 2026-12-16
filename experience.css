@@ -1,0 +1,170 @@
+/* Shared activity selector */
+.modeRail{display:flex;align-items:stretch;gap:4px;padding:4px;background:#0a1116;border:1px solid #293940;border-radius:12px;min-width:0}
+.modeRail button,#console .modeRail button,#dynamics .modeRail button{flex:1;min-width:0;min-height:38px;padding:6px 9px;border-radius:8px;font-size:14px;color:#b9c9d4;font-weight:600;line-height:1.2}
+.modeRail button:hover{background:#1a2934}
+.modeRail button[aria-pressed=true],#console .modeRail button[aria-pressed=true],#dynamics .modeRail button[aria-pressed=true]{background:#253622;color:var(--green);box-shadow:inset 0 0 0 1px #405d30}
+.modeRail button:disabled{opacity:.5}
+button:focus-visible,summary:focus-visible{outline:2px solid #71dcff;outline-offset:3px}
+#hero .intro{padding-block:clamp(28px,3vw,48px)}
+#hero .intro #stats{margin:26px 0}
+.homeChoices{display:grid;gap:9px;max-width:455px;margin-right:5%}
+.homeChoices button,.homeChoices #launch{display:grid;grid-template-columns:1fr auto;text-align:left;background:#121d24;padding:12px 18px;border:1px solid #31434d;border-radius:12px;color:#f5fbff;gap:3px 12px}
+.homeChoices button:after{content:'→';grid-column:2;grid-row:1/3;font-size:21px;color:#99dfff}
+.homeChoices button span{font-size:14px;color:#b5c6d1}
+.homeChoices button#start{background:var(--green);color:#11200d;border-color:transparent}
+.homeChoices button#start :is(b,span),.homeChoices button#start:after{color:inherit}
+.homeChoices button:hover,.homeChoices #launch:hover{border-color:var(--green);transform:translateX(3px)}
+#strip [data-page=spec]{gap:7px;color:#c6dfef}
+#cards .chapterTitle{display:flex;justify-content:space-between;align-items:center;gap:18px;grid-column:1/-1;border-top:1px solid #2c3941;padding:26px 0 0;margin-top:8px}
+.chapterTitle small{color:#86d3f0}
+.chapterTitle h3{margin:5px 0;font-size:22px}
+.chapterTitle span,.chapterScore{color:#b4c3ce;font-size:14px}
+.chapterScore{white-space:nowrap;display:grid;gap:7px}
+.chapterScore progress{height:6px;width:clamp(68px,11vw,160px);accent-color:var(--green)}
+#cards:has(.chapterTitle){grid-template-columns:repeat(3,minmax(0,1fr))}
+#cards:has(.chapterTitle) .card{min-height:180px}
+#cards:has(.chapterTitle) .card h3{margin-top:24px}
+#cards:has(.chapterTitle) .art{max-height:62px}
+/* Lessons */
+.modulePage .bar{flex-wrap:wrap;background:#10171bf7;z-index:10}
+.modulePage .lessonRail{order:1;flex:0 1 540px;margin:auto}
+.modulePage .bar #close{order:2}
+.modulePage #outline{top:92px}
+.modulePage article p{line-height:1.7;max-width:74ch}
+.modulePage article .topic summary,.modulePage article .labDetail summary,#learning #chapter summary,#dynamics summary{color:#9edbfa}
+.modulePage article .nextPart{margin-top:24px}
+.modulePage[data-part="1"] .reader,.modulePage[data-part="3"] .reader{grid-template-columns:minmax(0,1fr);max-width:1000px;margin:auto;padding-inline:4vw}
+.modulePage:is([data-part="1"],[data-part="3"]) :is(#outline,#sectionPicker){display:none}
+.modulePage[data-part="1"] article>h2{font-size:24px;color:#b2cadb}
+.modulePage[data-part="1"] .inlineLab{margin-top:16px}
+.modulePage article :is(.topic,.reading,.labSeries,.practiceEntry){scroll-margin-top:135px}
+.modulePage article .labSource{font:14px/1.6 'Space Grotesk',sans-serif}
+.modulePage .labBoard .labNote{font:15px/1.55 'Space Grotesk',sans-serif}
+.modulePage #save{color:#bdd1de}
+#learning #levels{margin-top:20px}
+#chapter>.pathDeep{padding:14px 0;border-block:1px solid var(--line)}
+/* Replay and editable draft */
+#hero #dynamics{padding:20px 4% 24px 6%;container-type:inline-size}
+#dynamics>.row{margin-bottom:13px}
+#dynamics #state{font:15px/1.45 'Space Grotesk',sans-serif;color:#cad6df;margin-top:20px}
+#state small,#draft small,#trainZone small{font-size:11px;color:#9bdcf5}
+#state h3{font-size:24px;color:white;margin:4px 0}
+#runStatus:empty,#state:empty,.strategy:empty,#draft .actions:has(#solve[hidden]){display:none}
+#runStatus,#pending{color:#ffbd79}
+#dynamics #pending{font:14px/1.3 'Space Grotesk',sans-serif;letter-spacing:0}
+#dynamics #measures{color:#b3c5d3;font:14px 'Space Grotesk',sans-serif}
+#measures b{font:600 17px var(--mono);margin-top:4px}
+#draft,#analysisTools,#trainZone{padding:16px 18px;margin-top:17px;border-radius:15px;border:1px solid #2e414c;background:#0e171d}
+#draft:has(#pending:not([hidden])){border-color:#795d3f}
+#draft:has(#pending:not([hidden])) small{color:#ffc489}
+#draft #actor{font-size:16px;width:100%;margin:12px 0}
+#draft>label{display:block}
+#draft #undo{color:#ffcb98;font-size:14px}
+#dynamics #draft details{margin:12px 0 0}
+#draft .knobs{padding-top:12px}
+#draft .actions,#analysisTools{display:flex;gap:12px;flex-wrap:wrap}
+#draft .actions{margin-top:14px}
+#analysisTools button{font-size:14px}
+#analysisTools #freeze,#playback{color:var(--green)}
+#trainZone label{display:block;margin-block:10px}
+#fitConfig{font-size:14px;color:#a6cde3;line-height:1.6}
+#trace[data-mode=compare]>:not(#comparison),#trace[data-mode=analysis]>#comparison{display:none}
+#trace{scroll-margin-top:65px}
+#trace[data-mode=compare] #comparison>summary{display:none}
+#console .modeRail{margin-bottom:16px}
+#console .observeHint{color:#9fb7c6;font-size:14px;margin-top:14px}
+#console .signalExplain{margin-block:12px}
+#console .signalExplain summary{font-size:16px;color:#97dbff}
+#hero:has(.signalDemo),#hero.physical{overflow:visible}
+#hero:has(.signalDemo) #view,#hero.physical #view{position:sticky;top:10px;align-self:start;height:min(75vh,680px);border-radius:20px;width:100%}
+#view:fullscreen{height:100vh!important}
+.resizeScene{display:none}
+@container(max-width:440px){
+ #dynamics .modeRail button,#console .modeRail button{padding-inline:1px;font-size:12px}
+ #measures{grid-template-columns:1fr 1fr}
+ #draft,#analysisTools,#trainZone{padding:12px}
+ #draft .knobs{display:flex;flex-direction:column}
+ #draft .knobs label{width:100%}
+ #transport #replayBar{gap:6px}
+}
+@media(max-width:1000px){
+ #cards:has(.chapterTitle){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px),(max-height:620px){
+ .modulePage .bar .lessonRail{order:3;flex:0 0 100%;max-width:580px}
+ .modulePage .bar #sectionPicker{flex:1;max-width:420px}
+ .modulePage .bar{row-gap:5px}
+ .modulePage article :is(h3,summary,.reading,#codeTopic){scroll-margin-top:126px}
+ .modulePage .lessonRail button{padding:5px 2px;font-size:clamp(11px,3vw,14px)}
+}
+@media(max-width:760px){
+ .homeChoices{margin:auto;max-width:420px}
+ #hero .intro .homeChoices button{padding:10px 14px}
+ #hero .intro .homeChoices span{font-size:13px}
+ #hero #dynamics{padding:12px}
+ #hero:has(.signalDemo),#hero.physical,.modulePage .inlineLab{--model-height:clamp(180px,30dvh,310px)}
+ #hero:has(.signalDemo)[data-size=large],#hero.physical[data-size=large],.modulePage .inlineLab[data-size=large]{--model-height:42dvh}
+ #hero:has(.signalDemo)[data-size=compact],#hero.physical[data-size=compact],.modulePage .inlineLab[data-size=compact]{--model-height:20dvh}
+ #hero:has(.signalDemo) #view.simulating,#hero.physical #view{height:var(--model-height);min-height:135px;order:-1;top:0;z-index:5;background:radial-gradient(ellipse,#20323a,#10171d);border-radius:16px}
+ #hero:has(.signalDemo) .hint,#hero.physical .hint{display:none}
+ #hero:is(.physical,:has(.signalDemo)) .resizeScene,.inlineLab .resizeScene{display:block;position:absolute;left:8px;top:8px;background:#0c1821e8;color:#a7e4ff;padding:8px;border-radius:8px;font-size:12px;z-index:6}
+ #hero #view #tools button{height:clamp(24px,4.7dvh,34px)}
+ #hero #view #tools{right:6px;top:6px}
+ #hero[data-size=compact] #view #tools button:nth-child(4){display:none}
+ .inlineLab .labBoard{display:flex;flex-direction:column}
+ .inlineLab .labPanels{display:contents}
+ .inlineLab .labFrame{position:sticky;top:110px;z-index:4;background:#0b141a;padding-bottom:8px}
+ .inlineLab .labStage{min-height:135px;height:var(--model-height);flex:none}
+ .inlineLab .labGuides{padding-left:6px}
+ .inlineLab .labTransport{order:0}
+ .inlineLab .labSettings{margin-top:10px}
+ .modulePage .reader{padding-top:20px}
+ .modulePage[data-part="1"] .labBoard{overflow:visible}
+ #hero.physical:has(.docked) #view{top:54px}
+}
+@media(max-width:540px){
+ #cards:has(.chapterTitle){grid-template-columns:1fr}
+ .chapterTitle h3{font-size:19px}
+ #cards:has(.chapterTitle) .card{padding:16px;min-height:150px}
+ #cards:has(.chapterTitle) .card h3{margin:12px 0 6px;max-width:80%}
+ .modulePage .lessonRail{gap:2px;padding:2px}
+ .modulePage .lessonRail button:nth-child(3){flex:1.3}
+ #hero .intro #stats{margin:22px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .chapterTitle,.modeRail,.homeChoices,.modulePage .nextPart{animation:appear .24s ease-out}
+ @keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+
+@media(min-width:1001px){
+ #cards:has(.chapterTitle){grid-template-columns:repeat(12,minmax(0,1fr))}
+ #cards:has(.chapterTitle) button[data-id]{grid-column:span var(--span)}
+ #cards:has(.chapterTitle) .archCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}
+ #cards:has(.chapterTitle) .archCard strong{font-size:21px;letter-spacing:-.6px}
+}
+@media(max-width:540px){
+ #cards:has(.chapterTitle) .card,#cards:has(.chapterTitle) .archCard{display:block;padding:13px 15px;min-height:0}
+ #cards:has(.chapterTitle) .card .art,#cards:has(.chapterTitle) .archCard i{display:none}
+ #cards:has(.chapterTitle) .card h3,#cards:has(.chapterTitle) .archCard strong{margin:5px 0;max-width:none;font-size:17px}
+ #cards:has(.chapterTitle) .card p,#cards:has(.chapterTitle) .archCard span{font-size:14px;min-height:0;margin:0}
+ #cards:has(.chapterTitle) .card .row{position:static;padding:0;border:0;margin:6px 0 0;font-size:12px}
+}
+.labBoard .labTransport{margin:12px 0}
+@media(max-width:760px){
+ .inlineLab .labFrame{order:-2}
+ .inlineLab .labBoard .labTransport{order:-1}
+ .labFrame:has(+.labSettings) .labStage{min-height:145px}
+ .inlineLab .labBoard :is(input,button,select,summary){scroll-margin-top:calc(140px + var(--model-height))}
+ #console :is(input,button,select,summary),#dynamics :is(input,button,select,summary){scroll-margin-top:var(--model-height)}
+}
+
+#baseline{margin-top:20px;padding:18px;border:1px solid #334956;border-radius:12px;background:#0d181e}
+#baseline summary{display:none}
+#baseline .compareHead{margin-bottom:10px}
+#baseline .pinRun{font-size:16px}
+#baseline small{color:#97dbff}
+.modulePage .labBoard{scroll-margin-top:114px}
+#dynamics .strategy,#dynamics #fitConfig{line-height:1.55}
+#dynamics .knobs input,#dynamics #speed{accent-color:#74d6ff}
+#dynamics #draft .conditions[open] summary{margin-bottom:8px}
+@media(max-width:760px){#hero #view .resizeScene{font-size:11px}}

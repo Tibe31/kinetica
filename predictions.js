@@ -40,9 +40,18 @@ const questions=[
    return [config.delay===0,185,'La coda introduce '+config.delay*20+' ms. L’azione di '+fmt(source.t)+' s dà un bersaglio di '+fmt(goal,4)+' rad. A t = 3,70 s il replay registra '+fmt(frames[185].target[j],4)+' rad.']
   }]
 ]
+const howToRead=[
+ 'Usa il pavimento come quota zero. A 50 misure al secondo passa un campione ogni 0,02 s. Cerca la prima altezza del bacino inferiore a 0,40 m. Se accade al campione 20, contando da zero, sono passati 20 × 0,02 = 0,40 s. I 40 cm sono una soglia didattica.',
+ 'Il PD chiede ai giunti di tornare verso una posa. Il bacino può comunque inclinarsi insieme a tutto il corpo. Scorri il replay e cerca la quota minima. Un singolo istante sotto 40 cm basta per rispondere no, anche se il robot dovesse rialzarsi.',
+ 'La spinta inizia a 3 s. Osserva i dieci campioni da 3,00 a 3,18 s. Per ciascuno sottrai il carico più piccolo dal più grande. Per esempio, con 180 N e 65 N la differenza vale 115 N. Il confronto riguarda i due piedi nello stesso istante.',
+ 'Annota il bersaglio del ginocchio a 3,70 s e tienilo fisso. Poi leggi la posizione a 3,72 s. Se il bersaglio fosse 0,50 rad e la misura 0,48 rad, mancherebbero 0,02 rad. Non usare il nuovo bersaglio delle 3,72 s per valutare la risposta precedente.',
+ 'Nel primo secondo raccogli 50 bersagli del maestro. Cerca il più alto e il più basso, poi sottrai. Per esempio, da 0,30 a 0,45 rad l’escursione è 0,15 rad. Qui interessa la varietà degli obiettivi che lo studente vedrà, prima ancora di misurare quanto bene li copierà.',
+ 'Per sei secondi a 0,65 m/s costanti percorreresti 3,90 m. Il robot però parte da fermo e può scivolare. Sottrai la coordinata X iniziale del bacino da quella finale. Uno spostamento laterale non contribuisce ai tre metri richiesti in avanti.',
+ 'Un tick è l’intervallo fra due decisioni. Con 50 decisioni al secondo dura 20 ms. Immagina tre comandi prodotti a 3,66 s, 3,68 s e 3,70 s. Segui ciascuno in una coda di due posizioni. Confronta il bersaglio applicato con quello ricostruito dall’azione di partenza.'
+]
 export function prediction(i){
  return '<fieldset class="prediction"><legend>Prima della prova · facoltativo</legend><p>'+questions[i][0]+'</p>'+
- ['Sì','No'].map((label,k)=>'<label><input type="radio" name="forecast" value="'+(k?'no':'si')+'">'+label+'</label>').join('')+'</fieldset>'
+ ['Sì','No'].map((label,k)=>'<label><input type="radio" name="forecast" value="'+(k?'no':'si')+'">'+label+'</label>').join('')+'<details><summary>Come leggere la prova</summary><p>'+howToRead[i]+'</p></details></fieldset>'
 }
 export function outcome(node,data,config,seek){
  const match=location.hash.match(/^#prova-([1-7])-(si|no)$/)

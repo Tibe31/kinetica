@@ -4,6 +4,7 @@ const joints={hip:'Anca',knee:'Ginocchio',ankle:'Caviglia',shoulder:'Spalla',elb
 const axes={pitch:'flessione',roll:'rotazione laterale',yaw:'rotazione verticale'}
 export function jointLabel(name){
  const [side,part,axis]=name.replace(/_joint$/,'').split('_')
+ if(side==='head')return 'Testa · '+(part==='pitch'?'inclinazione':'rotazione')
  if(side==='waist')return 'Busto · '+axes[part]
  const end=['hip','ankle','shoulder'].includes(part)?'a':'o'
  return joints[part]+' '+(side==='left'?'sinistr':'destr')+end+(axis?' · '+axes[axis]:'')

@@ -9,7 +9,7 @@ function snapshot(data,config,modes,settings){
  const frames=data.frames
  const fall=frames.find(f=>f.root[2]<.4)
  const params={Controllore:modes[data.mode]}
- for(const [id,title,unit] of settings)params[title]=id==='delay'?config.delay*20+' ms':String(config[id]).replace('.',',')+' '+unit
+ for(const [id,title,unit] of settings)params[title]=['pose','free'].includes(data.mode)&&['delay','speed'].includes(id)?'Non applicabile':id==='delay'?config.delay*20+' ms':String(config[id]).replace('.',',')+' '+unit
  if(data.mode==='student'&&data.report){
   params['Campioni']=data.report.samples
   params['λ']=data.report.reg

@@ -73,6 +73,7 @@ try{
  for(const [id,n] of [[10,1],[13,1],[7,1]]){
   await click('#cards [data-id="'+id+'"]')
   assert.equal(await page.locator('.practiceEntry').count(),n)
+  await page.click('.lessonRail button[data-part="1"]')
   for(const s of await page.locator('.practiceEntry>summary').all())await s.click()
   await page.waitForSelector('.practiceEntry .practice output,.practiceEntry .practice fieldset')
   await click('#close')

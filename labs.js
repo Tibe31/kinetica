@@ -1,3 +1,4 @@
+import {timing} from './examples.js'
 const experiments=[
  null,
  ['Profondità stereo',[['Focale (px)',200,900,500],['Base (mm)',30,150,60],['Disparità (px)',1,100,20]],(f,b,d)=>'Z = '+(f*b/1000/d).toFixed(2)+' m · con un pixel in più diventa '+(f*b/1000/(d+1)).toFixed(2)+' m'],
@@ -7,9 +8,10 @@ const experiments=[
  return 'SetVelocity('+[x,y,w,t].join(', ')+')<svg viewBox="0 0 300 170" style="width:100%;height:164px"><path d="M0 85H300M150 0V170" stroke="#39404a"/><circle cx="150" cy="85" r="3" fill="white"/><path d="'+path+'" stroke="#baff50" stroke-width="2" fill="none"/><circle cx="'+(150-b*9)+'" cy="'+(85-a*9)+'" r="4" fill="#baff50"/></svg>Vista dall’alto · x avanti '+a.toFixed(2)+' m · y sinistra '+b.toFixed(2)+' m'
  }],
  ['Dall’indice logico allo slot IDL',[['Indice logico',0,25,14]],n=>'motor_state()['+[0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,22,23,24,25,26,29,30][n]+'] · esempio R1 a 26 assi'],
- ['Budget di latenza',[['Policy (Hz)',10,200,50,5],['Rete totale (ms)',0,40,4],['Inferenza (ms)',1,50,5],['Risposta meccanica (ms)',1,100,18]],(hz,n,i,m)=>{
- let t=1000/hz,sum=n+i+m
- return 'Attesa media policy + invio a 500 Hz = '+(t/2+1).toFixed(1)+' ms<br>Totale medio '+(sum+t/2+1).toFixed(1)+' ms · fino a '+(sum+t+2).toFixed(1)+' ms nel modello.'+(i>t?' Attenzione, inferenza più lunga del periodo. Stima non sostenibile in serie.':'')
+ ['Dalla pressione alla ricezione',[['Letture al secondo (Hz)',10,200,50,5],['Transito in rete (ms)',0,65,20],['Calcolo (ms)',1,50,5],['Pressione del pulsante (ms)',0,100,7]],(hz,n,c,p)=>{
+ const {sample,send,arrival}=timing(p,hz,n,c)
+ const fmt=x=>Number(x.toFixed(2)).toLocaleString('it-IT')
+ return 'Premi a '+p+' ms. Il programma legge a '+fmt(sample)+' ms, finisce il calcolo a '+fmt(sample+c)+' ms e invia a '+send+' ms.<br>Il robot riceve a '+arrival+' ms. Attesa dalla pressione = '+arrival+' − '+p+' = '+(arrival-p)+' ms.<br>Prova 19 e 21 ms a 50 Hz. La seconda pressione manca la lettura a 20 ms e aspetta quella a 40 ms.'
  }],
  ['Addestra una policy scalare',[['Peso del costo energetico λ',0,3,.2,.1],['Tasso di apprendimento',.01,.22,.1,.01]],null],
  ['Validazione su episodi inediti',[['Cadute su 100 episodi di training',0,100,2],['Cadute su 100 nuovi episodi',0,100,15]],(a,b)=>'Successo '+(100-a)+'% → '+(100-b)+'% · differenza '+(a-b)+' punti percentuali'],

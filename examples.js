@@ -30,8 +30,8 @@ export function decode(state, index) {
 }
 // @example
 export function timing(eventMs, hz, networkMs, computeMs) {
-  const period = 1000 / hz
-  const sample = Math.ceil(eventMs / period) * period
+  const cycle = Math.ceil(eventMs * hz / 1000)
+  const sample = cycle * 1000 / hz
   const ready = sample + computeMs
   const send = Math.ceil(ready / 2) * 2
   return { sample, send, arrival: send + networkMs }

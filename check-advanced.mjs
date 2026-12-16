@@ -52,6 +52,18 @@ try{
    await page.mouse.up()
    assert.notEqual(await page.locator('.labSettings input').first().inputValue(),'5')
   }
+  if(n===22){
+   const stage=page.locator('.labSettings select').first()
+   await page.click('[data-frame="50"]')
+   await stage.selectOption({index:3})
+   assert.match(await page.innerText('.labNote'),/1,10 → 1,14/)
+   assert.match(await page.innerText('.labNumbers'),/80 aggiornamenti/)
+   await page.click('[data-frame="0"]')
+   for(const [index,match] of [/Riduci 36,7/,/Fermo 36,0/,/Aumenta 47,3/].entries()){
+    await stage.selectOption({index})
+    assert.match(await page.innerText('.labNote'),match)
+   }
+  }
   if(n===23){
    await page.fill('.labSeek','50')
    await page.selectOption('.labSettings select',{index:1})
@@ -102,13 +114,13 @@ try{
   await page.click('.labPlay')
   await page.waitForFunction(()=>+document.querySelector('.labSeek').value>=2)
   await page.click('.labPlay')
-  await page.click('#codeTopic > summary')
+  await page.click('.lessonRail button[data-part="2"]'); await page.click('#codeTopic > summary')
   await page.click('#execute')
   assert.ok((await page.innerText('#result')).length>0)
   await page.setViewportSize({width:320,height:820})
   assert.ok(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   await page.setViewportSize({width:1440,height:940})
-  if(n<23)await page.click('#next button')
+  if(n<23){await page.click('.lessonRail button[data-part="3"]');await page.click('#next button')}
   console.log(n,'OK')
  }
  assert.deepEqual(errors,[])
