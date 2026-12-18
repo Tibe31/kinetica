@@ -1,12 +1,12 @@
 # Kinetica e Physical AI · Memoria per una nuova chat
 
-Andrea · 18 dicembre 2026 · Sintesi di lavoro della conversazione, con riferimenti verificati alle repository. Non è una trascrizione integrale. Se il codice è cambiato, verifica lo stato corrente prima di intervenire.
+Andrea · Ultimo aggiornamento 18 dicembre 2026 · Sintesi di lavoro della conversazione, con riferimenti verificati alle repository. Non è una trascrizione integrale. Se il codice è cambiato, verifica lo stato corrente prima di intervenire.
 
 ## Messaggio da dare al nuovo modello
 
 > Sono Andrea. Rispondi in italiano. Sto costruendo Kinetica per diventare esperto di Physical AI lavorando su Unitree R1-EDU. Uso anche una wiki personale in Obsidian e una repository di esperimenti. Leggi questa memoria come contesto, poi segui la mia nuova richiesta. Prima di fare modifiche controlla le repository interessate, le istruzioni locali e il lavoro già presente. Preserva i miei esperimenti, le prove MuJoCo, i riferimenti al codice e i progressi salvati. Spiegami le cose partendo da un problema concreto e portami gradualmente fino alla matematica e al codice. Se manca un dato, distinguimi quello che hai verificato da quello che stai ipotizzando.
 
-**Dove eravamo rimasti.** Il caso di studio del saluto è già integrato e committato sia nell’app sia nella wiki. Non c’è un intervento rimasto in sospeso. La nuova policy 73 → 14 è un progetto da valutare, non un incarico già autorizzato. Chiedi ad Andrea su cosa vuole lavorare se non lo ha ancora indicato.
+**Dove eravamo rimasti.** Il caso di studio del saluto è integrato sia nell’app sia nella wiki. La memoria è entrata nella repository con il commit `951f0df`. Il nuovo [AGENTS.md](AGENTS.md) chiede di leggerla all’inizio di ogni nuova chat su Kinetica e di aggiornarla nello stesso commit delle modifiche richieste. Ho verificato il branch e le modifiche locali. Questo aggiornamento riguarda solo la documentazione. La policy 73 → 14 resta una proposta da valutare con Andrea.
 
 ## 1. Dove trovare il lavoro
 
