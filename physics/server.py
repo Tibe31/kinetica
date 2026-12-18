@@ -11,6 +11,7 @@ import numpy as np
 from urllib.parse import urlsplit,unquote
 from .engine import Engine, ROOT, POLICY, mj
 from .train import encoder,train
+from .wave import simulate
 
 DIST = ROOT / "dist"
 STUDENT = POLICY.with_name("student.npz")
@@ -89,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
         # The standalone HTML may check readiness, but cannot call the simulation API.
         if self.path=="/api/health" and origin=="null":
             self.send_header("Access-Control-Allow-Origin","null")
-        if origin in ORIGINS and self.path=="/api/episode":
+        if origin in ORIGINS and self.path in ("/api/episode","/api/wave"):
             self.send_header("Access-Control-Allow-Origin",origin)
             self.send_header("Access-Control-Allow-Methods","POST, OPTIONS")
             self.send_header("Access-Control-Allow-Headers","Content-Type")
@@ -113,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send(204)
 
     def do_POST(self):
-        if (self.path not in ("/api/episode","/api/weights") or self.headers.get("Host")!=HOST or
+        if (self.path not in ("/api/episode","/api/weights","/api/wave") or self.headers.get("Host")!=HOST or
             self.headers.get("Origin") not in ORIGINS or self.headers.get_content_type()!="application/json"):
             return self.send(403)
         if not lock.acquire(False):
@@ -125,7 +126,18 @@ class Handler(BaseHTTPRequestHandler):
             p=json.loads(self.rfile.read(n))
             if not isinstance(p,dict):
                 raise ValueError("formato")
-            if self.path=="/api/weights":
+            if self.path=="/api/wave":
+                case = p.get("case", "D")
+                if case not in ("A","B","C","D","E"):
+                    raise ValueError("Prova sconosciuta")
+                result = simulate(case, cmd=int(number(p,"cmd",0,0,6)),
+                                  state=int(number(p,"state",0,0,6)),
+                                  load=number(p,"load",0,0,2),
+                                  mass=number(p,"mass",1,.9,1.2),
+                                  kp=number(p,"kp",1,.7,1.15),
+                                  kd=number(p,"kd",1,.7,1.15),
+                                  friction=number(p,"friction",1,.2,1.5))
+            elif self.path=="/api/weights":
                 if self.headers.get("Origin")!="http://"+HOST:
                     return self.send(403)
                 result=lab.inspect_weights(p)

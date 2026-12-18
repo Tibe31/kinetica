@@ -94,7 +94,7 @@ for(let i=0;i<8;i++){
  await page.click('#close')
  if(i===0){await checkGuide();await page.click('#all')}
 }
-for(const [id,answer] of [[9,1],[10,0],[11,2],[12,0],[13,1],[14,2],[15,1],[16,1],[17,0],[18,2],[19,1],[20,0],[21,2],[22,1],[23,0]]){
+for(const [id,answer] of [[9,1],[10,0],[11,2],[12,0],[13,1],[14,2],[15,1],[16,1],[17,0],[18,2],[19,1],[20,0],[21,2],[22,1],[23,0],[24,1]]){
  await page.click('#cards [data-id="'+id+'"]')
  await page.click('.lessonRail button[data-part="3"]'); await page.locator('#quiz button').nth(answer).click()
  assert.match(await page.innerText('#feedback'),/Corretto/)

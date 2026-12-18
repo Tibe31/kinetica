@@ -1,3 +1,4 @@
+import {waveModule,waveLesson,links as waveLinks,study as waveStudy} from './wave-study.js'
 import {chapters,chapterOf,moduleCode,sequence,lessons,pad,mission} from './mission.js'
 import {atlas,trial,passed} from './trials.js'
 import {prepareJourney} from './journey.js'
@@ -51,9 +52,10 @@ function art(i){
 // Append the introductory module internally to preserve saved and completed IDs.
 const introId=meta.length
 meta.push([architectureTitle,'Chi decide dove andare e chi sceglie come muovere i giunti?'])
+learning[24]=waveModule
 for(const [id,m] of Object.entries(learning))meta[id]=[m.title,m.ask,m.color]
 // Stable storage IDs are independent of the order in the course.
-const ids=[introId,0,1,2,3,4,9,10,5,11,12,13,14,15,6,7,16,17,18,19,20,21,22,23]
+const ids=[introId,0,1,2,3,4,9,10,5,11,12,13,14,15,6,7,16,17,18,19,20,21,22,23,24]
 const chapterIndex=$('#chapterIndex')
 chapters.forEach(([name],i)=>chapterIndex.add(new Option(pad(i+1)+' · '+name,i+1)))
 chapterIndex.onchange=()=>go(chapterIndex.value==='all'?'courses':'capitolo-'+chapterIndex.value)
@@ -81,7 +83,7 @@ let expanded=false
 const done=JSON.parse(localStorage.done||'[]'), saved=JSON.parse(localStorage.saved||'[]')
 function render(){
  $('#progress span').textContent=Math.round(done.length/ids.length*100)+'%'
- $('#progress').setAttribute('aria-label','Quiz superati '+done.length+' di 24. Apri i progressi')
+ $('#progress').setAttribute('aria-label','Quiz superati '+done.length+' di 25. Apri i progressi')
  $('#areaBar').hidden=!expanded
  $('#chapterPreview').hidden=expanded
  $('#cards').hidden=!expanded
@@ -149,7 +151,8 @@ function lesson(i,key,part=0,position=0){
   disposeLesson=architecture($('#lessonTopics'))
  }else if(lessonData){
   $('#lab').remove()
-  disposeLesson=renderLearning(i,modelReady)
+  if(i===24)waveLesson($('#lessonTopics'))
+  else disposeLesson=renderLearning(i,modelReady)
  }else enhance(i,button=>{
   if(!edit){button.textContent='Attendi il caricamento del 3D';return}
   const args=[...document.querySelectorAll('#lab input')].map(e=>+e.value)
@@ -189,6 +192,7 @@ function lesson(i,key,part=0,position=0){
   $('#openAtlas').textContent=graph.hidden?'Mappa ↗':'Chiudi mappa ↑'
  }
  const body=$('#lessonTopics')
+ if(waveLinks[n]&&n!==24)body.insertAdjacentHTML('beforeend','<a class="trialLink" data-track="1" href="#saluto-'+waveLinks[n]+'">Il saluto in 3D · '+['','Confronta le prove','Segui i bersagli','Esplora il training','Verifica la stabilità','Scegli quando salutare','Modifica il premio'][waveLinks[n]]+' →</a>')
  const words=[context,example,predict].join(' ').toLowerCase().split(/[^a-z0-9]+/)
  const keywords=Object.keys(terms).filter(term=>words.includes(term.toLowerCase()))
  const definitions=keywords.map(term=>'<button type="button" aria-expanded="false">'+term+'</button>').join('')
@@ -207,7 +211,7 @@ function lesson(i,key,part=0,position=0){
 
  if(next!==undefined)continuation.innerHTML='<button class="on" data-id="'+next+'">Modulo '+numberOf(next)+' · '+lessons[publicNumber(next)][0]+' →</button>'
  if(chapters[chapter][1].at(-1)===n)continuation.insertAdjacentHTML('beforeend','<a class="trialLink" href="#sfida-'+(chapter+1)+'">Prova la sfida del capitolo →</a>')
- if(n===12)continuation.insertAdjacentHTML('beforeend','<a class="trialLink" href="#sfida-7">Diagnosi finale →</a>')
+ if(n===24)continuation.insertAdjacentHTML('beforeend','<a class="trialLink" href="#sfida-7">Diagnosi finale →</a>')
  const bookmark=$('#save')
  function sync(){bookmark.innerHTML=icon(saved.includes(i)?'bookmark-check':'bookmark')+(saved.includes(i)?'Salvato':'Salva');refresh()}
  sync()
@@ -355,6 +359,7 @@ async function connectLab(path){
  }
 }
 $('#retryLab').onclick=route
+let disposeWave
 function route(event){
  if(menu.matches(':popover-open'))menu.hidePopover()
  // A lesson opened over an active lab must return to the same simulation frame.
@@ -367,8 +372,13 @@ function route(event){
  pendingLab?.abort()
  pendingLab=null
  const path=location.hash.slice(1)
+ disposeWave?.()
+ disposeWave=null
+ const wave=path.match(/^saluto-([1-6])$/)
+ $('#wavePage').hidden=!wave
+ if(wave)disposeWave=waveStudy($('#wavePage'),Number(wave[1]),modelReady)
 
- const module=path.match(/^modulo-(0?[0-9]|1[0-9]|2[0-3])(?:-([0-3])(?:-(\d+))?)?$/)
+ const module=path.match(/^modulo-(0?[0-9]|1[0-9]|2[0-4])(?:-([0-3])(?:-(\d+))?)?$/)
  const stage=path.match(/^tappa-([1-7])$/)
  const guided=!!stage||path==='studente'
  const physical=/^(mujoco|prova-[1-7](?:-si|-no)?)$/.test(path)
@@ -381,9 +391,9 @@ function route(event){
  if(!physical)edit?.home()
  const offlineLab=physical&&location.protocol==='file:'
  $('#connectLab').hidden=!offlineLab
- $('#hero').hidden=guided||courses||offlineLab||introPage||exercises
+ $('#hero').hidden=!!wave||guided||courses||offlineLab||introPage||exercises
  $('#learning').hidden=!guided
- $('#courses').hidden=guided||physical||introPage||exercises||lab3d
+ $('#courses').hidden=!!wave||guided||physical||introPage||exercises||lab3d
  $('#workshops').hidden=!exercises
  showOverview(introPage)
  $('#all').hidden=courses
@@ -397,12 +407,12 @@ function route(event){
   else button.removeAttribute('aria-current')
  })
  document.querySelectorAll('nav button').forEach(button=>{
-  const active=button.dataset.page===(guided||physical||exercises||lab3d?'labs':courses||introPage?'courses':'home')
+  const active=button.dataset.page===(wave||guided||physical||exercises||lab3d?'labs':courses||introPage?'courses':'home')
   button.classList.toggle('active',active)
   if(active)button.setAttribute('aria-current','page')
   else button.removeAttribute('aria-current')
  })
- document.title=(introPage?'Guida introduttiva':exercises?'Esercizi interattivi':lab3d?'LAB 3D':guided?'Esperimenti guidati':courses?'Corso':physical?'MuJoCo':'Unitree R1 EDU')+' · Kinetica'
+ document.title=(wave?'Il saluto in 3D':introPage?'Guida introduttiva':exercises?'Esercizi interattivi':lab3d?'LAB 3D':guided?'Esperimenti guidati':courses?'Corso':physical?'MuJoCo':'Unitree R1 EDU')+' · Kinetica'
  if(guided){
   showExperiment(stage?+stage[1]-1:4)
   if(path==='studente')$('#story').open=true

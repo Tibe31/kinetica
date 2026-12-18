@@ -2,7 +2,7 @@
 
 ## MuJoCo e percorso Physical AI
 
-Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. Il menu **Laboratori** raccoglie LAB 3D, MuJoCo, gli esperimenti guidati e gli esercizi interattivi. La pagina **Esperimenti guidati** raccoglie sette tappe con prove in MuJoCo. La pagina **Corso** contiene il modulo introduttivo **1.1 · Architettura di un robot intelligente** e ventitré moduli di approfondimento in sei capitoli. Il confronto animato del modulo 1.1 usa quattro decisioni del maestro a parità di stato. Per rigenerarlo con la policy locale esegui `python -m physics.architecture` prima della build offline. Le 19 schede tecniche sono incluse in knowledge.json e ricercabili anche offline. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 resta fuori dal repository.
+Su Windows apri **Avvia-Kinetica.cmd** per avviare [il laboratorio locale](http://127.0.0.1:8765/#mujoco). Il pulsante MuJoCo apre gli episodi fisici. Il menu **Laboratori** raccoglie LAB 3D, MuJoCo, gli esperimenti guidati e gli esercizi interattivi. La pagina **Esperimenti guidati** raccoglie sette tappe con prove in MuJoCo. La pagina **Corso** contiene il modulo introduttivo **1.1 · Architettura di un robot intelligente** e ventiquattro moduli di approfondimento in sei capitoli. Il confronto animato del modulo 1.1 usa quattro decisioni del maestro a parità di stato. Per rigenerarlo con la policy locale esegui `python -m physics.architecture` prima della build offline. Le 19 schede tecniche sono incluse in knowledge.json e ricercabili anche offline. Consulta [installazione, training e prove](physics/README.md) per preparare un altro PC. La rete lungo1 resta fuori dal repository.
 
 ## Percorso di studio
 
@@ -13,6 +13,10 @@ Ogni capitolo termina con una sfida. La [diagnosi finale](http://127.0.0.1:8765/
 Dopo `npm run offline` esegui `node check-mission.mjs` per verificare ordine, ripresa, prove e diagnosi.
 
 ## Laboratori interattivi
+
+Nel [modulo 6.5](http://127.0.0.1:8765/#modulo-24) apri **Sperimenta** e scegli [Due R1 a confronto](http://127.0.0.1:8765/#saluto-1). Le sei pagine del saluto sono disponibili anche da Laboratori → Esercizi interattivi. La versione offline include cinque prove A–E e quattro varianti di D. Per le combinazioni personalizzate usa il server locale e la quarta pagina.
+
+Con lungo1 disponibile, `python -m physics.wave` rigenera `wave-traces.json`. Il controller locale riproduce il gesto di [stand_wave_mujoco](https://github.com/Tibe31/unitree-r1-experiments/tree/1961a1e/demos/stand_wave_mujoco) senza trasporto DDS. Le due code lavorano a 50 Hz, il PD a 200 Hz. Le prove non includono il watchdog o i filtri di sicurezza del controller DDS. Esegui `python -m unittest physics.test_wave` per verificare le tracce e il server. Dopo `npm run offline` esegui `node check-wave.mjs`.
 
 I moduli da 1.2 a 6.4 hanno una prova 3D integrata nella pagina, con avanzamento di 20 ms, grafico e domande di verifica. La [matrice del corso](VERIFICA-CORSO.md) indica per ogni prova quali dati sono reali della simulazione e quali sono esempi semplificati.
 

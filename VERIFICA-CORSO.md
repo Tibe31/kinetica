@@ -32,6 +32,7 @@ Il modulo 1.1 distingue destinazione, velocità richiesta, azioni della policy e
 | [6.2 · Presa](http://127.0.0.1:8765/#modulo-21) | Sposta la sfera da 6 a 30 cm | Il secondo tentativo manca | Aggancio cinematico |
 | [6.3 · Sequenze](http://127.0.0.1:8765/#modulo-11) | Confronta N = 5 e 25 a 1,30 s | Il piano lungo punta ancora a 90° | Pianificatore sintetico |
 | [6.4 · VLA](http://127.0.0.1:8765/#modulo-12) | Scambia gli oggetti | Cambia la spalla selezionata | Regola simbolica |
+| [6.5 · Coordinare più comportamenti](http://127.0.0.1:8765/#saluto-1) | Confronta B e D a 0,80 s, poi attiva le tre perturbazioni insieme | Bersaglio identico alla spalla, azioni diverse al ginocchio. D cade solo nella variante combinata fra i quattro preset | Replay locali MuJoCo con lungo1. La rete 73 → 14 rimane un progetto. Premi, PPO e rilevatore sono esempi didattici |
 
 ## Matrice di copertura
 

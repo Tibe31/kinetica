@@ -1,0 +1,58 @@
+#wavePage{max-width:1450px;margin:auto;padding:22px clamp(14px,4vw,70px) 68px;line-height:1.55}
+.wTop,.wBottom,.wRead,.wRow,.wPlayer,.wLabels{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.wBottom,.wTop,.wRow{flex-wrap:wrap}
+.wBottom{margin-top:32px;border-top:1px solid #293941;padding-top:20px}
+#wavePage h2{margin:4px 0 22px;font-size:clamp(26px,3vw,40px)}
+#wavePage h3{margin:0 0 12px;font-size:22px;line-height:1.25}
+#wavePage p{color:#bacbd7;margin:12px 0 18px}
+#wavePage small,.wLesson output,.wPlayer output{color:var(--green)}
+#wavePage select{background:#121c22;border:1px solid #36444c;border-radius:9px;padding:10px;min-width:0}
+.wTop select{max-width:295px}
+.wGrid{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(18px,3vw,48px);align-items:start}
+.wGrid>section,.wFields label{min-width:0}
+.wGrid>section:first-child{position:sticky;top:78px}
+.wStage{height:clamp(320px,47vh,560px);position:relative;background:radial-gradient(ellipse at 50% 40%,#203542,#0c1319 78%);border-radius:16px;overflow:hidden;border:1px solid #28404a}
+.wStage.dual:after{content:"";position:absolute;inset:0 50% 0 auto;width:1px;background:#416272;pointer-events:none}
+.wStage canvas{width:100%;height:100%;cursor:grab}
+.wLabels{position:absolute;inset:10px 0 auto;pointer-events:none}
+.wLabels b,.wRead>div{flex:1;text-align:center}
+.wLabels b{color:#70e1ff;text-shadow:0 1px 5px #000}
+.wLabels b+b,.wLesson .orange{color:#ffb16d}
+.wRead,.wFlow,.wTable,.wSignals,.wPlayer output,.wMath{font:13px/1.6 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.wRead,.wFlow{margin:12px 0;color:#d2eaf1}
+.wFlow{background:#11252f;border-left:2px solid #62e2ff;padding:12px}
+.wRead b,.wLesson .cyan,.wStep b{color:#70dcff}
+.wPlayer{white-space:nowrap;margin-bottom:10px}
+.wPlayer input{min-width:42px}
+#wavePage button{border:1px solid #324954;border-radius:9px;padding:8px 12px;font-size:14px}
+#wavePage button:hover{border-color:var(--green)}
+#wavePage button:disabled{opacity:.55}
+.wRow{justify-content:flex-start;gap:6px;margin:12px 0}
+.wFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#wavePage label{display:block;font-size:14px;margin-top:8px}
+#wavePage input[type=checkbox]{width:auto}
+#wavePage details{border-top:1px solid #2a3840;margin:16px 0;padding-top:14px}
+#wavePage summary{color:var(--green);cursor:pointer}
+.wTable,.wSignals{overflow:auto}
+#wavePage table{width:100%;border-collapse:collapse;font:inherit}
+#wavePage td,#wavePage th{text-align:right;border-bottom:1px solid #253940;padding:7px 3px}
+#wavePage tr>:first-child{text-align:left;overflow-wrap:anywhere}
+.wLesson label output{float:right}
+.wCopies{display:grid;grid-template-columns:repeat(32,1fr);gap:4px}
+.wCopies i{height:6px;background:#478799;border-radius:2px}
+.wCopies i:first-child{background:var(--green)}
+.wStep{margin-top:20px}
+.wOrigin{margin-left:8px}
+@media(max-width:950px){
+.wGrid{grid-template-columns:minmax(0,1fr)}
+.wGrid>section:first-child{position:static}
+.wStage{height:clamp(245px,70vw,410px)}
+.wTop select{max-width:57%}
+.wPlayer,.wRead{gap:4px}
+.wRead,.wTable,.wPlayer output{font-size:11px}
+#wavePage button{padding:7px;font-size:13px}
+}
+
+.wPlot svg{width:100%;display:block;cursor:crosshair;background:#0d1920;border-radius:10px;margin-top:8px}
+.wLegend{font:13px "IBM Plex Mono",monospace}
+#wavePage .wPlot p{font-size:14px}

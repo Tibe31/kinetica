@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {sequence,lessons,moduleCode,chapters} from './mission.js'
 import {readFileSync} from 'node:fs'
 const data=JSON.parse(readFileSync('diagnosis.json','utf8'))
-assert.equal(lessons.length,24)
-assert.equal(new Set(sequence).size,24)
+assert.equal(lessons.length,25)
+assert.equal(new Set(sequence).size,25)
 for(const [i,run] of data.runs.entries())assert.equal(run.findIndex(r=>r[1]===run[0][0]),i)
 const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',args:['--enable-unsafe-swiftshader']})
 try{
@@ -56,7 +56,7 @@ try{
    await p.click('.lessonRail [data-part="'+k+'"]')
    assert.equal(await p.locator('.brief:visible').count(),k===3?0:1)
   }
-  if(j<23)assert.ok((await p.innerText('#next button')).startsWith('Modulo '+moduleCode(sequence[j+1])+' ·'))
+  if(j<24)assert.ok((await p.innerText('#next button')).startsWith('Modulo '+moduleCode(sequence[j+1])+' ·'))
  }
  await p.setViewportSize({width:320,height:820})
  for(const [i,[value,choice]] of [[30,1],[16,2],[.25,0],[2,2],[980,1],[0,0]].entries()){
@@ -81,5 +81,5 @@ try{
  assert.match(await p.innerText('.verdict'),/superata/)
  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.kineticaTrials).length),7)
  assert.deepEqual(errors,[])
- console.log('24 moduli, ripresa, mappa, sei prove e diagnosi OK')
+ console.log('25 moduli, ripresa, mappa, sei prove e diagnosi OK')
 }finally{await browser.close()}

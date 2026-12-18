@@ -3,7 +3,7 @@ import {chapters,pad,moduleCode} from './mission.js'
 
 export const passed=JSON.parse(localStorage.kineticaTrials||'[]')
 const nodes=[
- ['Obiettivo','Raggiungi la porta e prendi la scatola. La richiesta descrive il risultato desiderato.',[0,12]],
+ ['Obiettivo','Raggiungi la porta e prendi la scatola. La richiesta descrive il risultato desiderato.',[0,12,24]],
  ['Percezione','Localizza il bordo del tavolo e riconosci la scatola nella scena.',[2,21]],
  ['Stima','Combina le misure e la previsione per stimare posa e velocità.',[16]],
  ['Piano','Aggira il tavolo. Una sequenza di celle indica dove passare.',[20,11]],
